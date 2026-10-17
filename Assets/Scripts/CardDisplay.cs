@@ -6,9 +6,9 @@ public class CardDisplay : MonoBehaviour
     public CardData cardData;
 
     [Header("Ссылки на цифры")]
-    public TextMeshProUGUI manaText;
-    public TextMeshProUGUI attackText;
-    public TextMeshProUGUI healthText;
+    public TMP_Text manaText;
+    public TMP_Text attackText;
+    public TMP_Text healthText;
 
     [Header("Текущие характеристики на столе (динамические)")]
     [SerializeField] private int currentMana;
