@@ -4,6 +4,7 @@ using TMPro;
 public class CardDisplay : MonoBehaviour
 {
     public CardData cardData;
+    private HandManager myHandManager;
 
     [Header("Ссылки на цифры")]
     public TMP_Text manaText;
@@ -26,8 +27,9 @@ public class CardDisplay : MonoBehaviour
         }
     }
 
-    public void ApplyCardData(CardData newData)
+    public void ApplyCardData(CardData newData, HandManager manager = null)
     {
+        myHandManager = manager;
         cardData = newData;
 
         currentMana = cardData.manaCost;
@@ -48,6 +50,10 @@ public class CardDisplay : MonoBehaviour
 
         if(currentHealth <= 0)
         {
+            if (myHandManager != null)
+            {
+                myHandManager.RemoveCardFromHand(gameObject); 
+            }
             Destroy(gameObject);
             return;
         }

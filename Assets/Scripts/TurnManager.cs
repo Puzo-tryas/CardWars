@@ -4,7 +4,9 @@ using UnityEngine;
 public class TurnManager : MonoBehaviour
 {
     [SerializeField] private DeckManager playerDeck;
+    [SerializeField] private HandManager playerHandManager;
     [SerializeField] private DeckManager botDeck;
+    [SerializeField] private HandManager botHandManager;
 
     private List<CardData> playerHand = new List<CardData>();
     private List<CardData> botHand = new List<CardData>();
@@ -22,6 +24,7 @@ public class TurnManager : MonoBehaviour
             if (playerCard != null)
             {
                 playerHand.Add(playerCard);
+                playerHandManager.AddCardToHand(playerCard);
                 Debug.Log($"Игрок взял карту: {playerCard.cardName}");
             }
 
@@ -29,6 +32,7 @@ public class TurnManager : MonoBehaviour
             if (botCard != null)
             {
                 botHand.Add(botCard);
+                botHandManager.AddCardToHand(botCard);
                 Debug.Log($"Бот взял карту: {botCard.cardName}");
             }
         }
