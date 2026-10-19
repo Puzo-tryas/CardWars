@@ -7,7 +7,7 @@ public class DeckManager : MonoBehaviour
     [SerializeField] private List<CardData> allCardsInGame = new List<CardData>();
     private List<CardData> cardsInDeck = new List<CardData>();
 
-    void Start()
+    void Awake()
     {
         cardsInDeck.AddRange(allCardsInGame);
         ShuffleDeck();
