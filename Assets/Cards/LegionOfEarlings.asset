@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0e05128e29be4a4dbc42e044bb4399f, type: 3}
   m_Name: LegionOfEarlings
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: 
-  manaCost: 0
-  attack: 0
-  health: 0
+  cardName: "\u041B\u0435\u0433\u0438\u043E\u043D \u043F\u043E\u0447\u0430\u0442\u043E\u0447\u043A\u043E\u0432"
+  manaCost: 2
+  attack: 2
+  health: 8
   cardArt: {fileID: 0}

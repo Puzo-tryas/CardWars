@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0e05128e29be4a4dbc42e044bb4399f, type: 3}
   m_Name: Pig
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: 
-  manaCost: 0
-  attack: 0
-  health: 0
+  cardName: "\u0421\u0432\u0438\u043D\u044C\u044F"
+  manaCost: 1
+  attack: 1
+  health: 4
   cardArt: {fileID: 0}
