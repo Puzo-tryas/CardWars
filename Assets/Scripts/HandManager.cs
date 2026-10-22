@@ -13,6 +13,9 @@ public class HandManager : MonoBehaviour
 
     private List<GameObject> cardsInHand = new List<GameObject>();
 
+    [SerializeField] private int maxMana = 2;
+    private int currentMana;
+
     public void AddCardToHand(CardData data)
     {
         GameObject newCard = Instantiate(cardPrefab, handCenterPoint.position, Quaternion.identity);
@@ -23,7 +26,7 @@ public class HandManager : MonoBehaviour
 
         if (display != null)
         {
-            display.ApplyCardData(data, this);
+            display.ApplyCardData(data);
         }
 
         cardsInHand.Add(newCard);
@@ -31,7 +34,7 @@ public class HandManager : MonoBehaviour
         UpdateCardPositions();
     }
 
-    private void UpdateCardPositions()
+    public void UpdateCardPositions()
     {
         if (cardsInHand.Count == 0) return;
 
@@ -61,4 +64,17 @@ public class HandManager : MonoBehaviour
         }
     }
 
+    public bool SpendMana(int amount)
+    {
+        if (currentMana >= amount)
+        {
+            currentMana -= amount;
+            return true;
+        }
+        return false;
+    }
+    public void RefreshMana()
+    {
+        currentMana = maxMana;
+    }
 }

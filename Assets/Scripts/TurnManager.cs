@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 public class TurnManager : MonoBehaviour
@@ -11,6 +12,8 @@ public class TurnManager : MonoBehaviour
     private List<CardData> playerHand = new List<CardData>();
     private List<CardData> botHand = new List<CardData>();
 
+    public Boolean turn;
+
     private void Start()
     {
         StartGame();
@@ -18,6 +21,18 @@ public class TurnManager : MonoBehaviour
 
     void StartGame()
     {
+        int randomTurn = UnityEngine.Random.Range(0, 2);
+        if (randomTurn == 0)
+        {
+            turn = false;
+            botHandManager.RefreshMana();
+        }
+        else
+        {
+            turn = true;
+            playerHandManager.RefreshMana();
+        }
+
         for (int i = 0; i <4; i++)
         {
             CardData playerCard = playerDeck.DrawCard();
@@ -25,7 +40,6 @@ public class TurnManager : MonoBehaviour
             {
                 playerHand.Add(playerCard);
                 playerHandManager.AddCardToHand(playerCard);
-                Debug.Log($"Игрок взял карту: {playerCard.cardName}");
             }
 
             CardData botCard = botDeck.DrawCard();
@@ -33,8 +47,33 @@ public class TurnManager : MonoBehaviour
             {
                 botHand.Add(botCard);
                 botHandManager.AddCardToHand(botCard);
-                Debug.Log($"Бот взял карту: {botCard.cardName}");
             }
         }
     }
+
+    public void EndTurn()
+    {
+        turn = !turn;
+        if (turn)
+        {
+            playerHandManager.RefreshMana();
+            CardData drawnCard = playerDeck.DrawCard();
+            if (drawnCard != null)
+            {
+                playerHand.Add(drawnCard);
+                playerHandManager.AddCardToHand(drawnCard);
+            }
+        }
+        else
+        {
+            botHandManager.RefreshMana();
+            CardData drawnCard = botDeck.DrawCard();
+            if (drawnCard != null)
+            {
+                playerHand.Add(drawnCard);
+                playerHandManager.AddCardToHand(drawnCard);
+            }
+        }
+    }
+
 }

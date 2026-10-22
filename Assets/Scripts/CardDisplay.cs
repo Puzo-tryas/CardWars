@@ -4,7 +4,6 @@ using TMPro;
 public class CardDisplay : MonoBehaviour
 {
     public CardData cardData;
-    private HandManager myHandManager;
 
     [Header("Ссылки на цифры")]
     public TMP_Text manaText;
@@ -12,9 +11,9 @@ public class CardDisplay : MonoBehaviour
     public TMP_Text healthText;
 
     [Header("Текущие характеристики на столе (динамические)")]
-    [SerializeField] private int currentMana;
-    [SerializeField] private int currentAttack;
-    [SerializeField] private int currentHealth;
+    public int currentMana;
+    public int currentAttack;
+    public int currentHealth;
 
     [Header("Ссылка на картинку всей карты")]
     public UnityEngine.UI.Image cardArtImage;
@@ -27,9 +26,8 @@ public class CardDisplay : MonoBehaviour
         }
     }
 
-    public void ApplyCardData(CardData newData, HandManager manager = null)
+    public void ApplyCardData(CardData newData)
     {
-        myHandManager = manager;
         cardData = newData;
 
         currentMana = cardData.manaCost;
@@ -48,12 +46,8 @@ public class CardDisplay : MonoBehaviour
     {
         currentHealth -= damage;
 
-        if(currentHealth <= 0)
+        if (currentHealth <= 0)
         {
-            if (myHandManager != null)
-            {
-                myHandManager.RemoveCardFromHand(gameObject); 
-            }
             Destroy(gameObject);
             return;
         }
