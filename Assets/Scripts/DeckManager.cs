@@ -1,0 +1,38 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class DeckManager : MonoBehaviour
+{
+    [Header("Настройки колоды")]
+    [SerializeField] private List<CardData> allCardsInGame = new List<CardData>();
+    private List<CardData> cardsInDeck = new List<CardData>();
+
+    void Awake()
+    {
+        cardsInDeck.AddRange(allCardsInGame);
+        ShuffleDeck();
+
+    }
+
+    private void ShuffleDeck()
+    {
+        for (int i = 0; i < cardsInDeck.Count; i++)
+        {
+            CardData temp = cardsInDeck[i];
+            int randomIndex = Random.Range(0, cardsInDeck.Count);
+            cardsInDeck[i] = cardsInDeck[randomIndex];
+            cardsInDeck[randomIndex] = temp;
+        } 
+    }
+
+    public CardData DrawCard()
+    {
+        if (cardsInDeck.Count <= 0) return null;
+
+        CardData drawnCard = cardsInDeck[cardsInDeck.Count - 1];
+        cardsInDeck.RemoveAt(cardsInDeck.Count - 1);
+
+        return drawnCard;
+    }
+    
+}

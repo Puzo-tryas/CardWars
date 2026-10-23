@@ -1,0 +1,73 @@
+using UnityEngine;
+using TMPro;
+
+public class CardDisplay : MonoBehaviour
+{
+    public CardData cardData;
+
+    [Header("Ссылки на цифры")]
+    public TMP_Text manaText;
+    public TMP_Text attackText;
+    public TMP_Text healthText;
+
+    [Header("Текущие характеристики на столе (динамические)")]
+    public int currentMana;
+    public int currentAttack;
+    public int currentHealth;
+
+    [Header("Ссылка на картинку всей карты")]
+    public UnityEngine.UI.Image cardArtImage;
+
+    void Start()
+    {
+        if (cardData != null)
+        {
+            ApplyCardData(cardData);
+        }
+    }
+
+    public void ApplyCardData(CardData newData)
+    {
+        cardData = newData;
+
+        currentMana = cardData.manaCost;
+        currentAttack = cardData.attack;
+        currentHealth = cardData.health;
+
+        if (cardData.cardArt != null && cardArtImage != null)
+        {
+            cardArtImage.sprite = cardData.cardArt;
+        }
+
+        RefreshVisuals();
+    }
+
+    public void TakeDamage(int damage)
+    {
+        currentHealth -= damage;
+
+        if (currentHealth <= 0)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        RefreshVisuals();
+    }
+
+    public void RefreshVisuals()
+    {
+        manaText.text = currentMana.ToString();
+        attackText.text = currentAttack.ToString();
+        healthText.text = currentHealth.ToString();
+
+        if (cardData != null && currentHealth < cardData.health)
+        {
+            healthText.color = Color.red;
+        }
+        else
+        {
+            healthText.color = Color.white;
+        }
+    }
+}
