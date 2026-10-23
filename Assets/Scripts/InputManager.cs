@@ -17,8 +17,6 @@ public class InputManager : MonoBehaviour
 
             if (Physics.Raycast(ray, out hit, 100f))
             {
-                Debug.DrawLine(ray.origin, hit.point, Color.green);
-
                 CardDisplay clickedCard = hit.collider.GetComponent<CardDisplay>();
 
 
@@ -39,12 +37,24 @@ public class InputManager : MonoBehaviour
                         if (selectedCard != null && slot != null && slot.IsEmpty())
                         {
                             PlayCard(selectedCard, creatureSlotTransform);
-
-                            slot.currentCardOnSlot = selectedCard;
                             return;
                         }
                     }
                     return;
+                }
+
+                else if (hit.collider.CompareTag("EndTurnButton"))
+                {
+                    if(selectedCard != null)
+                    {
+                        CancelSelection();
+                    }
+
+                    EndTurnButton endTurnButton = hit.collider.GetComponent<EndTurnButton>();
+                    if (endTurnButton != null)
+                    {
+                        endTurnButton.PressButton();
+                    }
                 }
             }
             CancelSelection();
@@ -53,21 +63,30 @@ public class InputManager : MonoBehaviour
 
     private void PlayCard(CardDisplay card, Transform landTransform)
     {
-        if(!turnManager.turn)
-        {
-            return;
-        }
+        if (!turnManager.turn) return;
+
         if (playerHandManager.SpendMana(card.currentMana))
         {
             CancelSelection();
-
             playerHandManager.RemoveCardFromHand(card.gameObject);
-            card.transform.SetParent(null);
 
-            card.transform.position = landTransform.position;
-            card.transform.rotation = landTransform.rotation * Quaternion.Euler(90f, 0f, 0f);
+            MoveCardToSlot(card, landTransform);
         }
-        else return;
+    }
+
+    public void MoveCardToSlot(CardDisplay card, Transform landTransform)
+    {
+        card.transform.SetParent(null);
+        card.transform.position = landTransform.position;
+        card.transform.rotation = landTransform.rotation * Quaternion.Euler(90f, 0f, 0f);
+
+        LandSlot slot = landTransform.GetComponent<LandSlot>();
+        if (slot != null)
+        {
+            slot.currentCardOnSlot = card;
+
+            string sideName = landTransform.parent != null ? landTransform.parent.name : "Без родителя";
+        }
     }
 
     private void CancelSelection()
@@ -75,8 +94,6 @@ public class InputManager : MonoBehaviour
         if (selectedCard != null)
         {
             playerHandManager.UpdateCardPositions();
-
-            //SetCardOutline(selectedCard, false);
 
             selectedCard = null;
         }
@@ -88,8 +105,6 @@ public class InputManager : MonoBehaviour
 
         selectedCard = card;
         selectedCard.transform.localPosition += new Vector3(0f, liftAmount, 0f);
-
-        //SetCardOutline(selectedCard, true);
     }
 
     /*private void SetCardOutline(CardDisplay card, bool turnOn)

@@ -48,6 +48,12 @@ public class CardDisplay : MonoBehaviour
 
         if (currentHealth <= 0)
         {
+            TurnManager turnManager = Object.FindFirstObjectByType<TurnManager>();
+            if (turnManager != null)
+            {
+                turnManager.ClearSlotForCard(this);
+            }
+
             Destroy(gameObject);
             return;
         }
