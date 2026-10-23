@@ -6,6 +6,7 @@ public class DeckManager : MonoBehaviour
     [Header("Настройки колоды")]
     [SerializeField] private List<CardData> allCardsInGame = new List<CardData>();
     private List<CardData> cardsInDeck = new List<CardData>();
+    [SerializeField] private DeckVisual deckVisual;
 
     void Awake()
     {
@@ -32,7 +33,10 @@ public class DeckManager : MonoBehaviour
         CardData drawnCard = cardsInDeck[cardsInDeck.Count - 1];
         cardsInDeck.RemoveAt(cardsInDeck.Count - 1);
 
+        deckVisual.UpdateDeckHeight();
+
         return drawnCard;
     }
-    
+    public List<CardData> GetCardsInDeck() { return cardsInDeck; }
+
 }

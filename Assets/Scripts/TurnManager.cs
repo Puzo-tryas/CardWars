@@ -74,6 +74,8 @@ public class TurnManager : MonoBehaviour
             {
                 playerHand.Add(drawnCard);
                 playerHandManager.AddCardToHand(drawnCard);
+
+                playerHandManager.UpdateCardPositions();
             }
         }
         else

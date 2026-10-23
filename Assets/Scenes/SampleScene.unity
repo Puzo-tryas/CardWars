@@ -277,6 +277,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 52f07011b004f284aa87cb2f46695514, type: 2}
   - {fileID: 11400000, guid: 6778acad2c1bcca4f9fa6ef5ea46578d, type: 2}
   - {fileID: 11400000, guid: 6778acad2c1bcca4f9fa6ef5ea46578d, type: 2}
+  - {fileID: 11400000, guid: 6778acad2c1bcca4f9fa6ef5ea46578d, type: 2}
+  deckVisual: {fileID: 951441839}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -793,6 +795,36 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4226908622991584413, guid: 24ac0d25814f86c428d8c39683e6e7b7, type: 3}
   m_PrefabInstance: {fileID: 2012374778}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &951441838 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7683442439118557028, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+  m_PrefabInstance: {fileID: 1251688677}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &951441839 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9013304159302866665, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+  m_PrefabInstance: {fileID: 1251688677}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 951441838}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6411014b1625abc4a97ec50408549ea0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeckVisual
+--- !u!114 &951441844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 951441838}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73f6bb4318a58ad429f3fb92ebaa7861, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeckManager
+  allCardsInGame: []
+  deckVisual: {fileID: 0}
 --- !u!114 &1019405418 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2059625443611687341, guid: 24ac0d25814f86c428d8c39683e6e7b7, type: 3}
@@ -820,6 +852,36 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4226908622991584413, guid: 24ac0d25814f86c428d8c39683e6e7b7, type: 3}
   m_PrefabInstance: {fileID: 456933832}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1094619985 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7683442439118557028, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+  m_PrefabInstance: {fileID: 7696512299928677092}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1094619986 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9013304159302866665, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+  m_PrefabInstance: {fileID: 7696512299928677092}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094619985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6411014b1625abc4a97ec50408549ea0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeckVisual
+--- !u!114 &1094619991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094619985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73f6bb4318a58ad429f3fb92ebaa7861, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeckManager
+  allCardsInGame: []
+  deckVisual: {fileID: 0}
 --- !u!1001 &1112331440
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -957,6 +1019,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d710c7c9e6aed07419914929d1d1fc5e, type: 2}
   - {fileID: 11400000, guid: 30465a4a5bd401f4cab87f7cb3acdd1f, type: 2}
   - {fileID: 11400000, guid: 30465a4a5bd401f4cab87f7cb3acdd1f, type: 2}
+  - {fileID: 11400000, guid: 30465a4a5bd401f4cab87f7cb3acdd1f, type: 2}
+  deckVisual: {fileID: 1094619986}
 --- !u!1 &1240164298
 GameObject:
   m_ObjectHideFlags: 0
@@ -1157,10 +1221,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: Bot_3D_Deck
       objectReference: {fileID: 0}
+    - target: {fileID: 9013304159302866665, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+      propertyPath: deckManager
+      value: 
+      objectReference: {fileID: 289216181}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7683442439118557028, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 951441844}
   m_SourcePrefab: {fileID: 100100000, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
 --- !u!1001 &1385937561
 PrefabInstance:
@@ -2039,10 +2110,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player_3D_Deck
       objectReference: {fileID: 0}
+    - target: {fileID: 9013304159302866665, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+      propertyPath: deckManager
+      value: 
+      objectReference: {fileID: 1170575838}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7683442439118557028, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1094619991}
   m_SourcePrefab: {fileID: 100100000, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
 --- !u!1001 &8651882029573845554
 PrefabInstance:
