@@ -14,7 +14,12 @@ public class HandManager : MonoBehaviour
     private List<GameObject> cardsInHand = new List<GameObject>();
 
     [SerializeField] private int maxMana = 2;
-    private int currentMana;
+    public int currentMana;
+
+    public List<GameObject> GetCardsInHand()
+    {
+        return cardsInHand;
+    }
 
     public void AddCardToHand(CardData data)
     {
