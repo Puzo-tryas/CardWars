@@ -21,17 +21,14 @@ public class DeckVisual : MonoBehaviour
 
         if (deckManager == null)
         {
-            Debug.LogError("DeckVisual: DeckManager не назначен!", this);
+            Debug.LogError(
+                "DeckVisual: DeckManager не назначен!",
+                this
+            );
             return;
         }
 
         UpdateDeckHeight();
-
-        Debug.Log(
-            "DeckVisual запущен. Карт в колоде: "
-            + deckManager.GetCardsInDeck().Count,
-            this
-        );
     }
 
     private void Update()
@@ -66,24 +63,25 @@ public class DeckVisual : MonoBehaviour
     {
         if (deckManager == null)
         {
-            Debug.LogError("DeckVisual: невозможно обновить высоту — DeckManager не назначен!", this);
+            Debug.LogError(
+                "DeckVisual: невозможно обновить высоту — DeckManager не назначен!",
+                this
+            );
             return;
         }
 
         int cardCount = deckManager.GetCardsInDeck().Count;
 
         targetHeight = cardCount > 0
-        ? cardCount * cardThickness
-        : 0.001f;
+            ? cardCount * cardThickness
+            : 0.001f;
 
         targetPositionY = initialPosition.y
             + (targetHeight - initialScale.y) / 2f;
 
         Debug.Log(
-            "Обновление колоды. Осталось карт: "
-            + cardCount
-            + ". Целевая высота: "
-            + targetHeight,
+            "Осталось карт: " + cardCount
+            + ". Целевая высота: " + targetHeight,
             this
         );
     }
