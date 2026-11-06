@@ -628,7 +628,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6610797400938870209, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.15
+      value: -0.068
       objectReference: {fileID: 0}
     - target: {fileID: 6610797400938870209, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
       propertyPath: m_LocalPosition.y
@@ -698,13 +698,17 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 9142690200670785946, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 5031189530488104735, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 426216152}
+    - targetCorrespondingSourceObject: {fileID: 6607973808725617719, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 485049982}
   m_SourcePrefab: {fileID: 100100000, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
 --- !u!1 &426216151 stripped
 GameObject:
@@ -908,6 +912,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0026e3909dcab99498c7e6ad5b6d1dd0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LandSlot
+--- !u!1 &485049976 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6607973808725617719, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
+  m_PrefabInstance: {fileID: 426216150}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &485049982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 485049976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c8d34d0f0e1bbe41914bef79d866168, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChairController
+  player: {fileID: 803871612}
+  tiltSpeed: 20
+  maxQte: 5
+  maxAngle: 25
+  fallSpeed: 120
 --- !u!114 &604024252 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2059625443611687341, guid: 24ac0d25814f86c428d8c39683e6e7b7, type: 3}
@@ -1121,6 +1147,11 @@ MonoBehaviour:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4226908622991584413, guid: 24ac0d25814f86c428d8c39683e6e7b7, type: 3}
   m_PrefabInstance: {fileID: 2094141525}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &803871612 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2875501826921117454, guid: c60a097655250274b8ae0d3919f5f107, type: 3}
+  m_PrefabInstance: {fileID: 4188626804097458375}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &832575517
 GameObject:
