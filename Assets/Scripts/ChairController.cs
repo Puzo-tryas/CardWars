@@ -9,15 +9,13 @@ public class ChairController : MonoBehaviour
         Falling,
         OnFloor
     }
+    [SerializeField] private ChairInteraction chairInteraction;
 
     private ChairState currentState = ChairState.Normal;
 
     private float currentAngle = 0f;
 
     private Quaternion startRotation;
-    private Quaternion playerStartRotation;
-
-    [SerializeField] private Transform player;
     [SerializeField] private float tiltSpeed = 30f;
     [SerializeField] private int maxQte = 5;
     [SerializeField] private float maxAngle = 25f;
@@ -27,11 +25,12 @@ public class ChairController : MonoBehaviour
     private void Start()
     {
         startRotation = transform.localRotation;
-        playerStartRotation = player.localRotation;
     }
 
     private void Update()
     {
+        if (chairInteraction == null || !chairInteraction.isOccupied) return;
+
         switch (currentState)
         {
             case ChairState.Normal:
@@ -83,12 +82,6 @@ public class ChairController : MonoBehaviour
                 }
 
                 break;
-        }
-
-
-        if (player != null)
-        {
-            player.localRotation = playerStartRotation * Quaternion.Euler(-currentAngle, 0f, 0f);
         }
     }
 }

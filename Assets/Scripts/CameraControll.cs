@@ -6,6 +6,7 @@ public class CameraControll : MonoBehaviour
     public float sensivity = 2f;
     private float xRotation = 0f;
     private float yRotation = 0f;
+    [SerializeField] private PlayerController playerController;
 
     void Start()
     {
@@ -17,12 +18,56 @@ public class CameraControll : MonoBehaviour
         float mouseX = Input.GetAxis("Mouse X") * sensivity;
         float mouseY = Input.GetAxis("Mouse Y") * sensivity;
 
-        xRotation -= mouseY;
-        yRotation += mouseX;
+        bool sitting = (playerController != null) ? playerController.isSitting : true;
 
-        xRotation = Mathf.Clamp(xRotation, -45f, 45f);
-        yRotation = Mathf.Clamp(yRotation, -45f, 45f);
+        if(sitting)
+        {
+            xRotation -= mouseY;
+            yRotation += mouseX;
 
-        mainCamera.transform.rotation = Quaternion.Euler(xRotation, yRotation, 0f);
+            xRotation = Mathf.Clamp(xRotation, -45f, 45f);
+            yRotation = Mathf.Clamp(yRotation, -45f, 45f);
+
+            mainCamera.transform.rotation = Quaternion.Euler(xRotation, yRotation, 0f);
+
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                ChairInteraction currentChair = playerController.transform.GetComponentInParent<ChairInteraction>();
+
+                if (currentChair != null)
+                {
+                    currentChair.StandUp(playerController.transform, playerController);
+                    return;
+                }
+            }
+
+        }
+
+        else
+        {
+            playerController.transform.Rotate(Vector3.up * mouseX);
+            xRotation -= mouseY;
+            xRotation = Mathf.Clamp(xRotation, -80f, 80f);
+
+            mainCamera.transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+            yRotation = 0f;
+        }
+
+        
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            Ray ray = new Ray(mainCamera.transform.position, mainCamera.transform.forward);
+            RaycastHit hit;
+
+            if(Physics.Raycast(ray, out hit, 3f))
+            {
+                ChairInteraction chairInteraction = hit.collider.GetComponent<ChairInteraction>();
+
+                if (chairInteraction != null && playerController != null)
+                {
+                    chairInteraction.SitDown(playerController.transform, playerController);
+                }
+            }
+        } 
     }
 }

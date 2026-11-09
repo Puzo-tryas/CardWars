@@ -82,4 +82,14 @@ public class HandManager : MonoBehaviour
     {
         currentMana = maxMana;
     }
+
+    public void HideHand()
+    {
+        gameObject.SetActive(false);
+    }
+    public void ShowHand()
+    {
+        gameObject.SetActive(true);
+        UpdateCardPositions();
+    }
 }

@@ -6,9 +6,9 @@ using UnityEngine;
 public class TurnManager : MonoBehaviour
 {
     [SerializeField] private DeckManager playerDeck;
-    [SerializeField] private HandManager playerHandManager;
+    public HandManager playerHandManager;
     [SerializeField] private DeckManager botDeck;
-    [SerializeField] private HandManager botHandManager;
+    public HandManager botHandManager;
 
     [Header("Слоты существ")]
     [SerializeField] private List<LandSlot> playerCreatureSlots;
@@ -24,14 +24,18 @@ public class TurnManager : MonoBehaviour
     private List<CardData> botHand = new List<CardData>();
 
     public bool turn;
+    public bool isGameStarted = false;
+    public bool isGamePaused = false;
 
     private void Start()
     {
-        StartGame();
     }
 
-    void StartGame()
+    public void StartGame()
     {
+        if (isGameStarted) return;
+        isGameStarted = true;
+
         int randomTurn = UnityEngine.Random.Range(0, 2);
         if (randomTurn == 0)
         {
@@ -65,6 +69,8 @@ public class TurnManager : MonoBehaviour
 
     public void EndTurn()
     {
+        if (isGamePaused) return;
+
         turn = !turn;
         if (turn)
         {
@@ -92,6 +98,8 @@ public class TurnManager : MonoBehaviour
 
     public void StartBattlePhase()
     {
+        if (isGamePaused) return;
+
         List<LandSlot> attackingSlots = turn ? playerCreatureSlots : botCreatureSlots;
         List<LandSlot> defendingSlots = turn ? botCreatureSlots : playerCreatureSlots;
 
@@ -137,6 +145,8 @@ public class TurnManager : MonoBehaviour
 
     private IEnumerator BotTurnRoutine()
     {
+        if (!isGamePaused) yield return null;
+
         Debug.Log("=== ХОД БОТА НАЧАЛСЯ ===");
         yield return new WaitForSeconds(1.0f);
 
