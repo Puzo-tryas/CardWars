@@ -2869,10 +2869,10 @@ MonoBehaviour:
   - {fileID: 483520292}
   playerHP: 25
   botHP: 25
-  playerHPText: {fileID: 0}
-  botHPText: {fileID: 0}
-  turnStatusText: {fileID: 0}
-  playerManaText: {fileID: 0}
+  playerHPText: {fileID: 438604480}
+  botHPText: {fileID: 775457522}
+  turnStatusText: {fileID: 1190859437}
+  playerManaText: {fileID: 1123040748}
   inputManager: {fileID: 1568698097}
   turn: 0
   isGameStarted: 0
