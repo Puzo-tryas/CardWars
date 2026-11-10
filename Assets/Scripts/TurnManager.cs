@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 public class TurnManager : MonoBehaviour
 {
@@ -17,6 +18,12 @@ public class TurnManager : MonoBehaviour
     [Header("HP")]
     [SerializeField] private int playerHP = 25;
     [SerializeField] private int botHP = 25;
+
+    [Header("UI Text Fields")]
+    [SerializeField] private TMP_Text playerHPText;
+    [SerializeField] private TMP_Text botHPText;
+    [SerializeField] private TMP_Text turnStatusText;
+    [SerializeField] private TMP_Text playerManaText;
 
     [SerializeField] private InputManager inputManager;
 
@@ -65,12 +72,11 @@ public class TurnManager : MonoBehaviour
                 botHandManager.AddCardToHand(botCard);
             }
         }
+        UpdateInGameUI();
     }
 
     public void EndTurn()
     {
-        if (isGamePaused) return;
-
         turn = !turn;
         if (turn)
         {
@@ -94,12 +100,11 @@ public class TurnManager : MonoBehaviour
 
             StartCoroutine(BotTurnRoutine());
         }
+        UpdateInGameUI();
     }
 
     public void StartBattlePhase()
     {
-        if (isGamePaused) return;
-
         List<LandSlot> attackingSlots = turn ? playerCreatureSlots : botCreatureSlots;
         List<LandSlot> defendingSlots = turn ? botCreatureSlots : playerCreatureSlots;
 
@@ -131,6 +136,7 @@ public class TurnManager : MonoBehaviour
                     playerHP -= attackDamage;;
                     CheckGameOver();
                 }
+                UpdateInGameUI();
             }
         }
 
@@ -145,17 +151,29 @@ public class TurnManager : MonoBehaviour
 
     private IEnumerator BotTurnRoutine()
     {
-        if (!isGamePaused) yield return null;
-
-        Debug.Log("=== ХОД БОТА НАЧАЛСЯ ===");
         yield return new WaitForSeconds(1.0f);
 
         bool madeAction = true;
 
         while (madeAction)
         {
+            while (isGamePaused)
+            {
+                yield return null;
+            }
+
             madeAction = false;
             List<GameObject> botCards = botHandManager.GetCardsInHand();
+
+            foreach (GameObject cardObj in botCards)
+            {
+                CardDisplay cd = cardObj.GetComponent<CardDisplay>();
+                if (cd != null)
+                {
+                    cd.isPlayerCard = false;
+                }
+            }
+
 
             GameObject cardToPlay = null;
             CardDisplay cardComponent = null;
@@ -185,8 +203,6 @@ public class TurnManager : MonoBehaviour
 
                 if (freeSlot != null)
                 {
-                    Debug.Log($"Бот разыгрывает {cardToPlay.name} в слот {freeSlot.gameObject.name}");
-
                     botHandManager.SpendMana(cardComponent.currentMana);
                     botHandManager.RemoveCardFromHand(cardToPlay);
 
@@ -200,7 +216,6 @@ public class TurnManager : MonoBehaviour
             }
         }
 
-        Debug.Log("=== БОТ ЗАВЕРШИЛ РОЗЫГРЫШ И ПЕРЕДАЕТ ХОД ===");
         yield return new WaitForSeconds(0.5f);
 
         StartBattlePhase();
@@ -224,6 +239,24 @@ public class TurnManager : MonoBehaviour
                 slot.currentCardOnSlot = null;
                 return;
             }
+        }
+    }
+
+    public void UpdateInGameUI()
+    {
+        if (!isGameStarted) return;
+
+        if (playerHPText != null) playerHPText.text = $"Ваше HP: {playerHP}";
+        if (botHPText != null) botHPText.text = $"Бот HP: {botHP}";
+
+        if (playerManaText != null && playerHandManager != null)
+        {
+            playerManaText.text = $"Мана: {playerHandManager.currentMana}";
+        }
+
+        if (turnStatusText != null)
+        {
+            turnStatusText.text = turn ? "ВАШ ХОД" : "ХОД БОТА";
         }
     }
 }

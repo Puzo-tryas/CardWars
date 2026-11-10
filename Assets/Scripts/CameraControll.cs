@@ -25,8 +25,18 @@ public class CameraControll : MonoBehaviour
             xRotation -= mouseY;
             yRotation += mouseX;
 
-            xRotation = Mathf.Clamp(xRotation, -45f, 45f);
-            yRotation = Mathf.Clamp(yRotation, -45f, 45f);
+            ChairController chair = playerController.transform.GetComponentInParent<ChairController>();
+
+            if (chair != null && chair.currentState == ChairController.ChairState.OnFloor)
+            {
+                xRotation = Mathf.Clamp(xRotation, -90f, -30f);
+                yRotation = Mathf.Clamp(yRotation, -60f, 60f);
+            }
+            else
+            {
+                xRotation = Mathf.Clamp(xRotation, -45f, 45f);
+                yRotation = Mathf.Clamp(yRotation, -45f, 45f);
+            }
 
             mainCamera.transform.rotation = Quaternion.Euler(xRotation, yRotation, 0f);
 

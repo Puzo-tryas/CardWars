@@ -1,9 +1,11 @@
+using TMPro;
 using UnityEngine;
 
 public class ChairInteraction : MonoBehaviour
 {
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private Transform sitPlace;
+    [SerializeField] private GameObject inGameUI;
 
     public bool isOccupied = false;
 
@@ -35,6 +37,7 @@ public class ChairInteraction : MonoBehaviour
             {
                 turnManager.playerHandManager.ShowHand();
                 turnManager.botHandManager.ShowHand();
+                inGameUI.SetActive(true);
             }
         }
     }
@@ -53,6 +56,7 @@ public class ChairInteraction : MonoBehaviour
             {
                 turnManager.playerHandManager.HideHand();
                 turnManager.botHandManager.HideHand();
+                inGameUI.SetActive(false);
             }
         }
     }

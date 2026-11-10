@@ -4,6 +4,8 @@ using TMPro;
 public class CardDisplay : MonoBehaviour
 {
     public CardData cardData;
+    public bool isPlayerCard = true;
+    public bool isPlayedOnField = false;
 
     [Header("Ссылки на цифры")]
     public TMP_Text manaText;
