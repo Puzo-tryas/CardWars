@@ -720,6 +720,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 2.452
       objectReference: {fileID: 0}
+    - target: {fileID: 6610797400938870209, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7561262794014453322, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.22741452
@@ -1155,10 +1159,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChairController
   chairInteraction: {fileID: 485049987}
+  currentState: 0
   tiltSpeed: 20
   maxQte: 5
   maxAngle: 25
   fallSpeed: 120
+  qteUI: {fileID: 263721824}
+  inGameUI: {fileID: 81048859}
+  crosshair: {fileID: 1240164298}
+  qteInstructionText: {fileID: 1925338878}
+  qteCountText: {fileID: 1151864609}
 --- !u!114 &485049987
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1173,6 +1183,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChairInteraction
   turnManager: {fileID: 1568698096}
   sitPlace: {fileID: 1076391531}
+  inGameUI: {fileID: 0}
   isOccupied: 0
 --- !u!4 &485049988 stripped
 Transform:
@@ -2367,8 +2378,8 @@ RectTransform:
   m_GameObject: {fileID: 1240164298}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 145393936}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2858,6 +2869,10 @@ MonoBehaviour:
   - {fileID: 483520292}
   playerHP: 25
   botHP: 25
+  playerHPText: {fileID: 0}
+  botHPText: {fileID: 0}
+  turnStatusText: {fileID: 0}
+  playerManaText: {fileID: 0}
   inputManager: {fileID: 1568698097}
   turn: 0
   isGameStarted: 0
