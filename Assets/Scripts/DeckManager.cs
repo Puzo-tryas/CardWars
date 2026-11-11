@@ -12,14 +12,6 @@ public class DeckManager : MonoBehaviour
 
     private DeckVisual deckVisual;
 
-
-    private void Awake()
-        {
-            cardsInDeck.AddRange(allCardsInGame);
-            ShuffleDeck();
-        }
-
-
     private void ShuffleDeck()
     {
         for (int i = 0; i < cardsInDeck.Count; i++)
@@ -65,5 +57,21 @@ public class DeckManager : MonoBehaviour
     public List<CardData> GetCardsInDeck()
     {
         return cardsInDeck;
+    }
+
+    public void ResetDeck()
+    {
+        cardsInDeck.Clear();
+        cardsInDeck.AddRange(allCardsInGame);
+        ShuffleDeck();
+
+        DeckVisual visual = FindObjectsByType<DeckVisual>(FindObjectsSortMode.None)
+            .FirstOrDefault(v => v.deckManager == this);
+
+        if (visual != null)
+        {
+            visual.UpdateDeckHeight();
+        }
+
     }
 }

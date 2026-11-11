@@ -19,11 +19,19 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private int playerHP = 25;
     [SerializeField] private int botHP = 25;
 
-    [Header("UI Text Fields")]
+    [Header("UI")]
     [SerializeField] private TMP_Text playerHPText;
     [SerializeField] private TMP_Text botHPText;
     [SerializeField] private TMP_Text turnStatusText;
     [SerializeField] private TMP_Text playerManaText;
+    public TMP_Text gameOverText;
+    public GameObject crosshair;
+    public GameObject inGameUI;
+
+    [Header("Объекты на столе")]
+    [SerializeField] private GameObject gameThings;
+    public GameObject endTurnButton;
+
 
     [SerializeField] private InputManager inputManager;
 
@@ -34,13 +42,24 @@ public class TurnManager : MonoBehaviour
     public bool isGameStarted = false;
     public bool isGamePaused = false;
 
-    private void Start()
-    {
-    }
-
     public void StartGame()
     {
         if (isGameStarted) return;
+
+        gameThings.SetActive(true);
+        playerHP = 25;
+        botHP = 25;
+
+        ClearAllCardsOnField();
+
+        if (playerHandManager != null) playerHandManager.ClearHand();
+        if (botHandManager != null) botHandManager.ClearHand();
+        playerHand.Clear();
+        botHand.Clear();
+
+        if (playerDeck != null) playerDeck.ResetDeck();
+        if (botDeck != null) botDeck.ResetDeck();
+
         isGameStarted = true;
 
         int randomTurn = UnityEngine.Random.Range(0, 2);
@@ -145,8 +164,19 @@ public class TurnManager : MonoBehaviour
 
     private void CheckGameOver()
     {
-        if (playerHP <= 0) Debug.Log("ИГРОК ПРОИГРАЛ (HP <= 0)!");
-        if (botHP <= 0) Debug.Log("БОТ ПРОИГРАЛ (HP <= 0)!");
+        if (playerHP <= 0)
+        {
+            GameOver();
+            gameOverText.text = "Вы проиграли!";
+            gameOverText.color = Color.red;
+        }
+
+        if (botHP <= 0)
+        {
+            GameOver();
+            gameOverText.text = "Вы Победили!";
+            gameOverText.color = Color.green;
+        }
     }
 
     private IEnumerator BotTurnRoutine()
@@ -258,5 +288,30 @@ public class TurnManager : MonoBehaviour
         {
             turnStatusText.text = turn ? "ВАШ ХОД" : "ХОД БОТА";
         }
+    }
+
+    private void ClearAllCardsOnField()
+    {
+        List<LandSlot> allSlots = new List<LandSlot>();
+        allSlots.AddRange(playerCreatureSlots);
+        allSlots.AddRange(botCreatureSlots);
+
+        foreach (LandSlot slot in allSlots)
+        {
+            if (slot != null && !slot.IsEmpty())
+            {
+                Destroy(slot.currentCardOnSlot.gameObject);
+                slot.currentCardOnSlot = null;
+            }
+        }
+    }
+
+    private void GameOver()
+    {
+        endTurnButton.SetActive(false);
+        crosshair.SetActive(false);
+        inGameUI.SetActive(false);
+        isGameStarted = false;
+        gameOverText.gameObject.SetActive(true);
     }
 }

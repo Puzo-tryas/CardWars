@@ -5,7 +5,6 @@ public class ChairInteraction : MonoBehaviour
 {
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private Transform sitPlace;
-    [SerializeField] private GameObject inGameUI;
 
     public bool isOccupied = false;
 
@@ -32,12 +31,13 @@ public class ChairInteraction : MonoBehaviour
             }
 
             turnManager.isGamePaused = false;
+            turnManager.inGameUI.SetActive(true);
+            turnManager.endTurnButton.SetActive(true);
 
             if (turnManager.playerHandManager != null)
             {
                 turnManager.playerHandManager.ShowHand();
                 turnManager.botHandManager.ShowHand();
-                inGameUI.SetActive(true);
             }
         }
     }
@@ -51,12 +51,15 @@ public class ChairInteraction : MonoBehaviour
         if(turnManager != null)
         {
             turnManager.isGamePaused = true;
+            turnManager.gameOverText.gameObject.SetActive(false);
+            turnManager.inGameUI.SetActive(false);
+            turnManager.crosshair.SetActive(true);
+            turnManager.endTurnButton.SetActive(false);
 
             if (turnManager.playerHandManager != null)
             {
                 turnManager.playerHandManager.HideHand();
                 turnManager.botHandManager.HideHand();
-                inGameUI.SetActive(false);
             }
         }
     }
