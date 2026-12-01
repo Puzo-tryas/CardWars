@@ -908,6 +908,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0026e3909dcab99498c7e6ad5b6d1dd0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LandSlot
+--- !u!4 &529434118 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 361021307002043385, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+  m_PrefabInstance: {fileID: 7696512299928677092}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &604024252 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2059625443611687341, guid: 24ac0d25814f86c428d8c39683e6e7b7, type: 3}
@@ -954,6 +959,11 @@ Transform:
   - {fileID: 42446475}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &729268032 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 361021307002043385, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+  m_PrefabInstance: {fileID: 1251688677}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &735089415 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4226908622991584413, guid: 24ac0d25814f86c428d8c39683e6e7b7, type: 3}
@@ -2622,6 +2632,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4865061481595543, guid: c60a097655250274b8ae0d3919f5f107, type: 3}
+      propertyPath: deckPoint
+      value: 
+      objectReference: {fileID: 529434118}
     - target: {fileID: 2875501826921117454, guid: c60a097655250274b8ae0d3919f5f107, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.23299982
@@ -2791,6 +2805,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8317981282612378949, guid: 1047e9d70573c3a46819eb7d18c401c9, type: 3}
+      propertyPath: deckPoint
+      value: 
+      objectReference: {fileID: 729268032}
     - target: {fileID: 8882130249190786985, guid: 1047e9d70573c3a46819eb7d18c401c9, type: 3}
       propertyPath: m_LocalPosition.z
       value: -1.069
