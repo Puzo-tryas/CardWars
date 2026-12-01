@@ -16,4 +16,6 @@ MonoBehaviour:
   manaCost: 1
   attack: 1
   health: 4
-  cardArt: {fileID: 0}
+  cardArt: {fileID: -2615874204119335, guid: a3e5e3653aa6f494081d65cb64f9eef1, type: 3}
+  abilities:
+  - {fileID: 11400000, guid: 19228431b5f3ed94bb91dd958a3d16c2, type: 2}

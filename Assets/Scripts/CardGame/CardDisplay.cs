@@ -6,11 +6,15 @@ public class CardDisplay : MonoBehaviour
     public CardData cardData;
     public bool isPlayerCard = true;
     public bool isPlayedOnField = false;
+    public int baseAttack;
+    public int baseHP;
+    public LandSlot currentSlot;
 
-    [Header("Ссылки на цифры")]
+    [Header("Ссылки на UI")]
     public TMP_Text manaText;
     public TMP_Text attackText;
     public TMP_Text healthText;
+    public TMP_Text nameText;
 
     [Header("Текущие характеристики на столе (динамические)")]
     public int currentMana;
@@ -33,8 +37,13 @@ public class CardDisplay : MonoBehaviour
         cardData = newData;
 
         currentMana = cardData.manaCost;
-        currentAttack = cardData.attack;
-        currentHealth = cardData.health;
+        nameText.text = cardData.cardName;
+
+        baseAttack = cardData.attack;
+        currentAttack = baseAttack;
+
+        baseHP = cardData.health;
+        currentHealth = baseHP;
 
         if (cardData.cardArt != null && cardArtImage != null)
         {
@@ -55,7 +64,17 @@ public class CardDisplay : MonoBehaviour
             {
                 turnManager.ClearSlotForCard(this);
             }
+            
+            foreach(CardAbility ability in cardData.abilities)
+            {
+                if(ability != null)
+                {
+                    ability.OnDeath(this, currentSlot, turnManager);
+                    ability.RemoveAura(this, currentSlot, turnManager);
+                }
+            }
 
+            turnManager.RecalculateAuras();
             Destroy(gameObject);
             return;
         }
@@ -69,13 +88,31 @@ public class CardDisplay : MonoBehaviour
         attackText.text = currentAttack.ToString();
         healthText.text = currentHealth.ToString();
 
-        if (cardData != null && currentHealth < cardData.health)
+        if (cardData != null)
         {
-            healthText.color = Color.red;
-        }
-        else
-        {
-            healthText.color = Color.white;
-        }
+            if(currentHealth < cardData.health)
+            {
+                healthText.color = Color.red;
+            }
+            else if (currentHealth > cardData.health)
+            {
+                healthText.color = Color.green;
+            }
+            else
+            {
+                healthText.color = Color.white;
+            }
+
+            if(currentAttack > cardData.attack)
+            {
+                attackText.color = Color.green;
+            }
+            else
+            {
+                attackText.color = Color.white;
+
+            }
+        } 
+        
     }
 }
