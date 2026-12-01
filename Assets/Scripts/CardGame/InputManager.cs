@@ -95,10 +95,19 @@ public class InputManager : MonoBehaviour
         if (slot != null)
         {
             slot.currentCardOnSlot = card;
+            turnManager.RecalculateAuras();
 
             card.isPlayedOnField = true;
+            card.currentSlot = slot;
 
-            //string sideName = landTransform.parent != null ? landTransform.parent.name : "Без родителя";
+            foreach(CardAbility ability in card.cardData.abilities)
+            {
+                if (ability != null)
+                {
+                    ability.OnPlay(card, slot, turnManager);
+                    ability.ApplyAura(card, slot, turnManager);
+                }
+            }
         }
     }
 

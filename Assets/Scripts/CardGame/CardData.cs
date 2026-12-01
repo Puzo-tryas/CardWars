@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 [CreateAssetMenu(fileName = "NewCardData", menuName = "New Card Data")]
 public class CardData : ScriptableObject
@@ -13,4 +14,7 @@ public class CardData : ScriptableObject
 
     [Header("Визуал")]
     public Sprite cardArt;
+
+    [Header("Способности")]
+    public List<CardAbility> abilities = new List<CardAbility>();
 }

@@ -75,22 +75,8 @@ public class TurnManager : MonoBehaviour
             playerHandManager.RefreshMana();
         }
 
-        for (int i = 0; i <4; i++)
-        {
-            CardData playerCard = playerDeck.DrawCard();
-            if (playerCard != null)
-            {
-                playerHand.Add(playerCard);
-                playerHandManager.AddCardToHand(playerCard);
-            }
-
-            CardData botCard = botDeck.DrawCard();
-            if (botCard != null)
-            {
-                botHand.Add(botCard);
-                botHandManager.AddCardToHand(botCard);
-            }
-        }
+        DrawCardsForSide(true, 4);
+        DrawCardsForSide(false, 4);
         UpdateInGameUI();
     }
 
@@ -154,7 +140,7 @@ public class TurnManager : MonoBehaviour
                 }
                 else
                 {
-                    playerHP -= attackDamage;;
+                    playerHP -= attackDamage; ;
                     CheckGameOver();
                 }
                 UpdateInGameUI();
@@ -315,5 +301,77 @@ public class TurnManager : MonoBehaviour
         inGameUI.SetActive(false);
         isGameStarted = false;
         gameOverText.gameObject.SetActive(true);
+    }
+
+    public void DrawCardsForSide(bool isPlayer, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (isPlayer)
+            {
+                CardData drawnCard = playerDeck.DrawCard();
+                if (drawnCard != null)
+                {
+                    playerHand.Add(drawnCard);
+                    playerHandManager.AddCardToHand(drawnCard);
+                }
+            }
+            else
+            {
+                CardData drawnCard = botDeck.DrawCard();
+                if (drawnCard != null)
+                {
+                    botHand.Add(drawnCard);
+                    botHandManager.AddCardToHand(drawnCard);
+                }
+            }
+        }
+    }
+
+    public List<LandSlot> GetSlotsForSide(bool isPlayer)
+    {
+        return isPlayer ? playerCreatureSlots : botCreatureSlots;
+    }
+
+    public void RecalculateAuras()
+    {
+        List<LandSlot> allSlots = new List<LandSlot>();
+        allSlots.AddRange(playerCreatureSlots);
+        allSlots.AddRange(botCreatureSlots);
+
+        foreach (LandSlot slot in allSlots)
+        {
+            if (slot != null && !slot.IsEmpty())
+            {
+                CardDisplay card = slot.currentCardOnSlot;
+                card.currentAttack = card.baseAttack;
+            }
+        }
+
+        foreach (LandSlot slot in allSlots)
+        {
+            if (slot != null && !slot.IsEmpty())
+            {
+                CardDisplay card = slot.currentCardOnSlot;
+                if (card.cardData != null)
+                {
+                    foreach (CardAbility ability in card.cardData.abilities)
+                    {
+                        if (ability != null)
+                        {
+                            ability.ApplyAura(card, slot, this);
+                        }
+                    }
+                }
+            }
+        }
+
+        foreach (LandSlot slot in allSlots)
+        {
+            if (slot != null && !slot.IsEmpty())
+            {
+                slot.currentCardOnSlot.RefreshVisuals();
+            }
+        }
     }
 }
