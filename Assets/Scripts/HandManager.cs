@@ -156,16 +156,4 @@ public class HandManager : MonoBehaviour
         UpdateCardPositions();
     }
 
-    public void ClearHand()
-    {
-        foreach (GameObject card in cardsInHand)
-        {
-            if (card != null)
-            {
-                Destroy(card);
-            }
-        }
-
-        cardsInHand.Clear();
-    }
 }
