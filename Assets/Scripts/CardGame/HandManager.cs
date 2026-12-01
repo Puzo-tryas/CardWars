@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,16 +9,78 @@ public class HandManager : MonoBehaviour
 
     [Header("Настройки анимации добора")]
     [SerializeField] private Transform deckPoint;
-    [SerializeField] private float drawDuration = 0.45f;
+    [SerializeField] private float drawDuration = 0.55f;
+    [SerializeField] private float arcHeight = 0.4f;
 
     [Header("Шаблон карты")]
     [SerializeField] private GameObject cardPrefab;
 
     private List<GameObject> cardsInHand = new List<GameObject>();
-    private Dictionary<GameObject, Coroutine> activeMoveCoroutines = new Dictionary<GameObject, Coroutine>();
+
+    private class CardMoveData
+    {
+        public Vector3 startPos;
+        public Quaternion startRot;
+        public Vector3 targetPos;
+        public Quaternion targetRot;
+        public float elapsed;
+        public bool useArc;
+    }
+
+    private Dictionary<GameObject, CardMoveData> movingCards = new Dictionary<GameObject, CardMoveData>();
 
     [SerializeField] private int maxMana = 2;
     public int currentMana;
+
+    private void Update()
+    {
+        if (movingCards.Count == 0) return;
+
+        List<GameObject> finishedCards = null;
+
+        foreach (var kvp in movingCards)
+        {
+            GameObject card = kvp.Key;
+            CardMoveData data = kvp.Value;
+
+            if (card == null || !cardsInHand.Contains(card))
+            {
+                if (finishedCards == null) finishedCards = new List<GameObject>();
+                finishedCards.Add(card);
+                continue;
+            }
+
+            data.elapsed += Time.deltaTime;
+            float linearT = Mathf.Clamp01(data.elapsed / drawDuration);
+            float t = 1f - Mathf.Pow(1f - linearT, 3f);
+
+            Vector3 currentPos = Vector3.Lerp(data.startPos, data.targetPos, t);
+            if (data.useArc)
+            {
+                currentPos.y += Mathf.Sin(linearT * Mathf.PI) * arcHeight;
+            }
+
+            card.transform.position = currentPos;
+            card.transform.rotation = Quaternion.Lerp(data.startRot, data.targetRot, t);
+
+            if (linearT >= 1f)
+            {
+                card.transform.position = data.targetPos;
+                card.transform.rotation = data.targetRot;
+
+                if (finishedCards == null) finishedCards = new List<GameObject>();
+                finishedCards.Add(card);
+            }
+        }
+
+        if (finishedCards != null)
+        {
+            foreach (GameObject c in finishedCards)
+            {
+                movingCards.Remove(c);
+            }
+        }
+    }
 
     public List<GameObject> GetCardsInHand()
     {
@@ -29,7 +90,9 @@ public class HandManager : MonoBehaviour
     public void AddCardToHand(CardData data)
     {
         Vector3 spawnPos = deckPoint != null ? deckPoint.position : handCenterPoint.position;
-        Quaternion spawnRot = deckPoint != null ? deckPoint.rotation : handCenterPoint.rotation;
+        Quaternion spawnRot = deckPoint != null
+            ? handCenterPoint.rotation * Quaternion.Euler(70f, 180f, 0f)
+            : handCenterPoint.rotation;
 
         GameObject newCard = Instantiate(cardPrefab, spawnPos, spawnRot);
         newCard.transform.SetParent(handCenterPoint);
@@ -41,7 +104,6 @@ public class HandManager : MonoBehaviour
         }
 
         cardsInHand.Add(newCard);
-
         UpdateCardPositions();
     }
 
@@ -63,42 +125,18 @@ public class HandManager : MonoBehaviour
             Vector3 targetWorldPosition = handCenterPoint.TransformPoint(localPosition);
             Quaternion targetWorldRotation = handCenterPoint.rotation;
 
-            if (activeMoveCoroutines.TryGetValue(card, out Coroutine runningCoroutine) && runningCoroutine != null)
+            bool isFromDeck = Vector3.Distance(card.transform.position, targetWorldPosition) > 0.8f;
+
+            movingCards[card] = new CardMoveData
             {
-                StopCoroutine(runningCoroutine);
-            }
-
-            activeMoveCoroutines[card] = StartCoroutine(AnimateCardMove(card, targetWorldPosition, targetWorldRotation));
+                startPos = card.transform.position,
+                startRot = card.transform.rotation,
+                targetPos = targetWorldPosition,
+                targetRot = targetWorldRotation,
+                elapsed = 0f,
+                useArc = isFromDeck
+            };
         }
-    }
-
-    private IEnumerator AnimateCardMove(GameObject card, Vector3 targetPos, Quaternion targetRot)
-    {
-        Vector3 startPos = card.transform.position;
-        Quaternion startRot = card.transform.rotation;
-        float elapsed = 0f;
-
-        while (elapsed < drawDuration)
-        {
-            if (card == null || !cardsInHand.Contains(card)) yield break;
-
-            elapsed += Time.deltaTime;
-            float t = elapsed / drawDuration;
-            t = 1f - Mathf.Pow(1f - t, 3f);
-
-            card.transform.position = Vector3.Lerp(startPos, targetPos, t);
-            card.transform.rotation = Quaternion.Lerp(startRot, targetRot, t);
-
-            yield return null;
-        }
-
-        if (card != null && cardsInHand.Contains(card))
-        {
-            card.transform.position = targetPos;
-            card.transform.rotation = targetRot;
-        }
-
-        activeMoveCoroutines.Remove(card);
     }
 
     public void RemoveCardFromHand(GameObject card)
@@ -107,12 +145,7 @@ public class HandManager : MonoBehaviour
 
         if (cardsInHand.Contains(card))
         {
-            if (activeMoveCoroutines.TryGetValue(card, out Coroutine runningCoroutine) && runningCoroutine != null)
-            {
-                StopCoroutine(runningCoroutine);
-                activeMoveCoroutines.Remove(card);
-            }
-
+            movingCards.Remove(card);
             cardsInHand.Remove(card);
             UpdateCardPositions();
         }
@@ -128,7 +161,7 @@ public class HandManager : MonoBehaviour
             }
         }
         cardsInHand.Clear();
-        activeMoveCoroutines.Clear();
+        movingCards.Clear();
     }
 
     public bool SpendMana(int amount)
@@ -148,12 +181,18 @@ public class HandManager : MonoBehaviour
 
     public void HideHand()
     {
-        gameObject.SetActive(false);
-    }
-    public void ShowHand()
-    {
-        gameObject.SetActive(true);
-        UpdateCardPositions();
+        if (handCenterPoint != null)
+        {
+            handCenterPoint.gameObject.SetActive(false);
+        }
     }
 
+    public void ShowHand()
+    {
+        if (handCenterPoint != null)
+        {
+            handCenterPoint.gameObject.SetActive(true);
+            UpdateCardPositions();
+        }
+    }
 }
