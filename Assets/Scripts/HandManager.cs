@@ -9,7 +9,7 @@ public class HandManager : MonoBehaviour
     [SerializeField] private float cardSpacing = 1.5f;
 
     [Header("Настройки анимации добора")]
-    [SerializeField] private Transform deckPoint;    
+    [SerializeField] private Transform deckPoint;
     [SerializeField] private float drawDuration = 0.45f;
 
     [Header("Шаблон карты")]
@@ -62,10 +62,12 @@ public class HandManager : MonoBehaviour
 
             Vector3 targetWorldPosition = handCenterPoint.TransformPoint(localPosition);
             Quaternion targetWorldRotation = handCenterPoint.rotation;
+
             if (activeMoveCoroutines.TryGetValue(card, out Coroutine runningCoroutine) && runningCoroutine != null)
             {
                 StopCoroutine(runningCoroutine);
             }
+
             activeMoveCoroutines[card] = StartCoroutine(AnimateCardMove(card, targetWorldPosition, targetWorldRotation));
         }
     }
@@ -114,6 +116,19 @@ public class HandManager : MonoBehaviour
             cardsInHand.Remove(card);
             UpdateCardPositions();
         }
+    }
+
+    public void ClearHand()
+    {
+        foreach (GameObject card in cardsInHand)
+        {
+            if (card != null)
+            {
+                Destroy(card);
+            }
+        }
+        cardsInHand.Clear();
+        activeMoveCoroutines.Clear();
     }
 
     public bool SpendMana(int amount)
