@@ -22,6 +22,16 @@ public class InputManager : MonoBehaviour
 
                 if (clickedCard != null)
                 {
+                    if (!clickedCard.isPlayerCard)
+                    {
+                        return;
+                    }
+                    if (clickedCard.isPlayedOnField)
+                    {
+                        // В будущем сюда можно будет дописать: "если выбрано заклинание -> нанести урон этой карте"
+                        return;
+                    }
+
                     SelectCard(clickedCard);
                     return;
                 }
@@ -72,6 +82,7 @@ public class InputManager : MonoBehaviour
 
             MoveCardToSlot(card, landTransform);
         }
+        turnManager.UpdateInGameUI();
     }
 
     public void MoveCardToSlot(CardDisplay card, Transform landTransform)
@@ -85,7 +96,9 @@ public class InputManager : MonoBehaviour
         {
             slot.currentCardOnSlot = card;
 
-            string sideName = landTransform.parent != null ? landTransform.parent.name : "Без родителя";
+            card.isPlayedOnField = true;
+
+            //string sideName = landTransform.parent != null ? landTransform.parent.name : "Без родителя";
         }
     }
 
@@ -104,14 +117,10 @@ public class InputManager : MonoBehaviour
         CancelSelection();
 
         selectedCard = card;
-        selectedCard.transform.localPosition += new Vector3(0f, liftAmount, 0f);
-    }
 
-    /*private void SetCardOutline(CardDisplay card, bool turnOn)
-    {
-        // Логика включения эффекта. Например, если у вас на префабе карты настроен
-        // URP Outline Shader, включать его можно так:
-        // Renderer r = card.GetComponent<Renderer>();
-        // r.material.SetFloat("_OutlineWidth", turnOn ? 0.05f : 0f);
-    }*/
+        if (selectedCard.isPlayerCard)
+        {
+            selectedCard.transform.localPosition += new Vector3(0f, liftAmount, 0f);
+        }
+    }
 }

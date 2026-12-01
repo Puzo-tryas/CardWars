@@ -2,13 +2,14 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 public class TurnManager : MonoBehaviour
 {
     [SerializeField] private DeckManager playerDeck;
-    [SerializeField] private HandManager playerHandManager;
+    public HandManager playerHandManager;
     [SerializeField] private DeckManager botDeck;
-    [SerializeField] private HandManager botHandManager;
+    public HandManager botHandManager;
 
     [Header("Слоты существ")]
     [SerializeField] private List<LandSlot> playerCreatureSlots;
@@ -18,20 +19,49 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private int playerHP = 25;
     [SerializeField] private int botHP = 25;
 
+    [Header("UI")]
+    [SerializeField] private TMP_Text playerHPText;
+    [SerializeField] private TMP_Text botHPText;
+    [SerializeField] private TMP_Text turnStatusText;
+    [SerializeField] private TMP_Text playerManaText;
+    public TMP_Text gameOverText;
+    public GameObject crosshair;
+    public GameObject inGameUI;
+
+    [Header("Объекты на столе")]
+    [SerializeField] private GameObject gameThings;
+    public GameObject endTurnButton;
+
+
     [SerializeField] private InputManager inputManager;
 
     private List<CardData> playerHand = new List<CardData>();
     private List<CardData> botHand = new List<CardData>();
 
     public bool turn;
+    public bool isGameStarted = false;
+    public bool isGamePaused = false;
 
-    private void Start()
+    public void StartGame()
     {
-        StartGame();
-    }
+        if (isGameStarted) return;
 
-    void StartGame()
-    {
+        gameThings.SetActive(true);
+        playerHP = 25;
+        botHP = 25;
+
+        ClearAllCardsOnField();
+
+        if (playerHandManager != null) playerHandManager.ClearHand();
+        if (botHandManager != null) botHandManager.ClearHand();
+        playerHand.Clear();
+        botHand.Clear();
+
+        if (playerDeck != null) playerDeck.ResetDeck();
+        if (botDeck != null) botDeck.ResetDeck();
+
+        isGameStarted = true;
+
         int randomTurn = UnityEngine.Random.Range(0, 2);
         if (randomTurn == 0)
         {
@@ -61,6 +91,7 @@ public class TurnManager : MonoBehaviour
                 botHandManager.AddCardToHand(botCard);
             }
         }
+        UpdateInGameUI();
     }
 
     public void EndTurn()
@@ -90,6 +121,7 @@ public class TurnManager : MonoBehaviour
 
             StartCoroutine(BotTurnRoutine());
         }
+        UpdateInGameUI();
     }
 
     public void StartBattlePhase()
@@ -125,6 +157,7 @@ public class TurnManager : MonoBehaviour
                     playerHP -= attackDamage;;
                     CheckGameOver();
                 }
+                UpdateInGameUI();
             }
         }
 
@@ -133,21 +166,46 @@ public class TurnManager : MonoBehaviour
 
     private void CheckGameOver()
     {
-        if (playerHP <= 0) Debug.Log("ИГРОК ПРОИГРАЛ (HP <= 0)!");
-        if (botHP <= 0) Debug.Log("БОТ ПРОИГРАЛ (HP <= 0)!");
+        if (playerHP <= 0)
+        {
+            GameOver();
+            gameOverText.text = "Вы проиграли!";
+            gameOverText.color = Color.red;
+        }
+
+        if (botHP <= 0)
+        {
+            GameOver();
+            gameOverText.text = "Вы Победили!";
+            gameOverText.color = Color.green;
+        }
     }
 
     private IEnumerator BotTurnRoutine()
     {
-        Debug.Log("=== ХОД БОТА НАЧАЛСЯ ===");
         yield return new WaitForSeconds(1.0f);
 
         bool madeAction = true;
 
         while (madeAction)
         {
+            while (isGamePaused)
+            {
+                yield return null;
+            }
+
             madeAction = false;
             List<GameObject> botCards = botHandManager.GetCardsInHand();
+
+            foreach (GameObject cardObj in botCards)
+            {
+                CardDisplay cd = cardObj.GetComponent<CardDisplay>();
+                if (cd != null)
+                {
+                    cd.isPlayerCard = false;
+                }
+            }
+
 
             GameObject cardToPlay = null;
             CardDisplay cardComponent = null;
@@ -177,8 +235,6 @@ public class TurnManager : MonoBehaviour
 
                 if (freeSlot != null)
                 {
-                    Debug.Log($"Бот разыгрывает {cardToPlay.name} в слот {freeSlot.gameObject.name}");
-
                     botHandManager.SpendMana(cardComponent.currentMana);
                     botHandManager.RemoveCardFromHand(cardToPlay);
 
@@ -192,7 +248,6 @@ public class TurnManager : MonoBehaviour
             }
         }
 
-        Debug.Log("=== БОТ ЗАВЕРШИЛ РОЗЫГРЫШ И ПЕРЕДАЕТ ХОД ===");
         yield return new WaitForSeconds(0.5f);
 
         StartBattlePhase();
@@ -217,5 +272,48 @@ public class TurnManager : MonoBehaviour
                 return;
             }
         }
+    }
+
+    public void UpdateInGameUI()
+    {
+        if (!isGameStarted) return;
+
+        if (playerHPText != null) playerHPText.text = $"Ваше HP: {playerHP}";
+        if (botHPText != null) botHPText.text = $"Бот HP: {botHP}";
+
+        if (playerManaText != null && playerHandManager != null)
+        {
+            playerManaText.text = $"Мана: {playerHandManager.currentMana}";
+        }
+
+        if (turnStatusText != null)
+        {
+            turnStatusText.text = turn ? "ВАШ ХОД" : "ХОД БОТА";
+        }
+    }
+
+    private void ClearAllCardsOnField()
+    {
+        List<LandSlot> allSlots = new List<LandSlot>();
+        allSlots.AddRange(playerCreatureSlots);
+        allSlots.AddRange(botCreatureSlots);
+
+        foreach (LandSlot slot in allSlots)
+        {
+            if (slot != null && !slot.IsEmpty())
+            {
+                Destroy(slot.currentCardOnSlot.gameObject);
+                slot.currentCardOnSlot = null;
+            }
+        }
+    }
+
+    private void GameOver()
+    {
+        endTurnButton.SetActive(false);
+        crosshair.SetActive(false);
+        inGameUI.SetActive(false);
+        isGameStarted = false;
+        gameOverText.gameObject.SetActive(true);
     }
 }

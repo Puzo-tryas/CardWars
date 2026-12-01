@@ -6,6 +6,8 @@ public class EndTurnButton : MonoBehaviour
     
     public void PressButton()
     {
+        if (turnManager.isGamePaused) return;
+
         if (turnManager.turn)
         {
             Debug.Log("Кнопка нажата");
