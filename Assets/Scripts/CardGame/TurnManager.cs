@@ -19,6 +19,12 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private int playerHP = 25;
     [SerializeField] private int botHP = 25;
 
+    [Header("Настройки анимации боя")]
+    [SerializeField] private float attackStrikeDuration = 0.3f; // Скорость выпада вперёд
+    [SerializeField] private float attackReturnDuration = 0.3f;  // Скорость возврата в слот
+    [SerializeField] private float attackJumpHeight = 0.3f;     // Небольшой подскок при атаке
+    [SerializeField] private float delayBetweenAttacks = 0.2f;  // Пауза между ударами разных существ
+
     [Header("UI")]
     [SerializeField] private TMP_Text playerHPText;
     [SerializeField] private TMP_Text botHPText;
@@ -32,7 +38,6 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private GameObject gameThings;
     public GameObject endTurnButton;
 
-
     [SerializeField] private InputManager inputManager;
 
     private List<CardData> playerHand = new List<CardData>();
@@ -41,6 +46,7 @@ public class TurnManager : MonoBehaviour
     public bool turn;
     public bool isGameStarted = false;
     public bool isGamePaused = false;
+    private bool isBattling = false; 
 
     public void StartGame()
     {
@@ -49,6 +55,7 @@ public class TurnManager : MonoBehaviour
         gameThings.SetActive(true);
         playerHP = 25;
         botHP = 25;
+        isBattling = false;
 
         ClearAllCardsOnField();
 
@@ -82,6 +89,8 @@ public class TurnManager : MonoBehaviour
 
     public void EndTurn()
     {
+        if (!isGameStarted) return;
+
         turn = !turn;
         if (turn)
         {
@@ -91,7 +100,6 @@ public class TurnManager : MonoBehaviour
             {
                 playerHand.Add(drawnCard);
                 playerHandManager.AddCardToHand(drawnCard);
-
                 playerHandManager.UpdateCardPositions();
             }
         }
@@ -112,24 +120,76 @@ public class TurnManager : MonoBehaviour
 
     public void StartBattlePhase()
     {
+        // Не даём запустить бой повторно, если существа уже дерутся
+        if (isBattling || !isGameStarted) return;
+        StartCoroutine(BattlePhaseRoutine());
+    }
+
+    private IEnumerator BattlePhaseRoutine()
+    {
+        isBattling = true;
+
         List<LandSlot> attackingSlots = turn ? playerCreatureSlots : botCreatureSlots;
         List<LandSlot> defendingSlots = turn ? botCreatureSlots : playerCreatureSlots;
 
         for (int i = 0; i < 4; i++)
         {
+            if (!isGameStarted) break;
+
             LandSlot attackerSlot = attackingSlots[i];
             LandSlot defenderSlot = defendingSlots[i];
 
-            if (attackerSlot.IsEmpty()) continue;
+            if (attackerSlot == null || attackerSlot.IsEmpty()) continue;
 
             CardDisplay attackingCard = attackerSlot.currentCardOnSlot;
-            int attackDamage = attackingCard.currentAttack;
+            if (attackingCard == null) continue;
 
-            if (!defenderSlot.IsEmpty())
+            int attackDamage = attackingCard.currentAttack;
+            if (attackDamage <= 0) continue; // Существа с 0 атаки не делают выпад
+
+            // Определяем цель для анимации удара (либо вражеская карта, либо немного за слот противника)
+            Vector3 startPos = attackerSlot.transform.position;
+            Vector3 targetPos;
+
+            if (defenderSlot != null && !defenderSlot.IsEmpty() && defenderSlot.currentCardOnSlot != null)
+            {
+                // Бьём чуть ближе центра вражеской карты, чтобы красиво столкнуться краями
+                targetPos = Vector3.Lerp(startPos, defenderSlot.transform.position, 0.8f);
+            }
+            else
+            {
+                // Если напротив пусто — бьём вперёд в сторону вражеского героя
+                Vector3 direction = (defenderSlot.transform.position - startPos).normalized;
+                targetPos = defenderSlot.transform.position + direction * 0.25f;
+            }
+
+            // 1. Анимация резкого выпада вперёд
+            float elapsed = 0f;
+            while (elapsed < attackStrikeDuration)
+            {
+                if (attackingCard == null) break;
+
+                elapsed += Time.deltaTime;
+                float t = elapsed / attackStrikeDuration;
+                // Ускорение перед ударом (Ease-In)
+                t = t * t;
+
+                Vector3 pos = Vector3.Lerp(startPos, targetPos, t);
+                pos.y += Mathf.Sin(t * Mathf.PI) * attackJumpHeight;
+                attackingCard.transform.position = pos;
+
+                yield return null;
+            }
+
+            // 2. Момент столкновения — наносим урон!
+            if (defenderSlot != null && !defenderSlot.IsEmpty() && defenderSlot.currentCardOnSlot != null)
             {
                 CardDisplay defendingCard = defenderSlot.currentCardOnSlot;
                 defendingCard.TakeDamage(attackDamage);
-                attackingCard.TakeDamage(defendingCard.currentAttack);
+                if (attackingCard != null)
+                {
+                    attackingCard.TakeDamage(defendingCard.currentAttack);
+                }
             }
             else
             {
@@ -140,16 +200,46 @@ public class TurnManager : MonoBehaviour
                 }
                 else
                 {
-                    playerHP -= attackDamage; ;
+                    playerHP -= attackDamage;
                     CheckGameOver();
                 }
                 UpdateInGameUI();
             }
+
+            // 3. Анимация возврата атакующей карты в свой слот (если она выжила)
+            if (attackingCard != null)
+            {
+                Vector3 strikePos = attackingCard.transform.position;
+                elapsed = 0f;
+
+                while (elapsed < attackReturnDuration)
+                {
+                    if (attackingCard == null) break;
+
+                    elapsed += Time.deltaTime;
+                    float t = elapsed / attackReturnDuration;
+                    t = 1f - Mathf.Pow(1f - t, 2f);
+
+                    attackingCard.transform.position = Vector3.Lerp(strikePos, startPos, t);
+                    yield return null;
+                }
+
+                if (attackingCard != null)
+                {
+                    attackingCard.transform.position = startPos;
+                }
+            }
+
+            yield return new WaitForSeconds(delayBetweenAttacks);
         }
 
-        EndTurn();
-    }
+        isBattling = false;
 
+        if (isGameStarted)
+        {
+            EndTurn();
+        }
+    }
     private void CheckGameOver()
     {
         if (playerHP <= 0)
@@ -191,7 +281,6 @@ public class TurnManager : MonoBehaviour
                     cd.isPlayerCard = false;
                 }
             }
-
 
             GameObject cardToPlay = null;
             CardDisplay cardComponent = null;

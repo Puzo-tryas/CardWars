@@ -15,7 +15,7 @@ public class InputManager : MonoBehaviour
     [SerializeField] private float hoverSpeed = 12f; 
 
     [Header("Настройки полёта карты на стол")]
-    [SerializeField] private float playDuration = 0.35f;
+    [SerializeField] private float playDuration = 0.5f;
 
     private void Update()
     {

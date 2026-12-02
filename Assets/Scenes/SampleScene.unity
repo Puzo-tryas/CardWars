@@ -2895,6 +2895,10 @@ MonoBehaviour:
   - {fileID: 483520292}
   playerHP: 25
   botHP: 25
+  attackStrikeDuration: 0.3
+  attackReturnDuration: 0.25
+  attackJumpHeight: 0.2
+  delayBetweenAttacks: 0.2
   playerHPText: {fileID: 438604480}
   botHPText: {fileID: 775457522}
   turnStatusText: {fileID: 1190859437}
@@ -2922,7 +2926,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InputManager
   turnManager: {fileID: 1568698096}
   playerHandManager: {fileID: 1067062059}
+  hoverLiftAmount: 0.25
   liftAmount: 0.5
+  hoverSpeed: 12
+  playDuration: 0.35
 --- !u!1 &1604967008 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7197900443015836912, guid: c60a097655250274b8ae0d3919f5f107, type: 3}

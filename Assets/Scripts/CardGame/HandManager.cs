@@ -9,7 +9,7 @@ public class HandManager : MonoBehaviour
 
     [Header("Настройки анимации добора")]
     [SerializeField] private Transform deckPoint;
-    [SerializeField] private float drawDuration = 0.55f;
+    [SerializeField] private float drawDuration = 0.75f;
     [SerializeField] private float arcHeight = 0.4f;
 
     [Header("Шаблон карты")]
