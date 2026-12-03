@@ -1,4 +1,4 @@
-using System;
+    using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -203,6 +203,8 @@ public class TurnManager : MonoBehaviour
                     playerHP -= attackDamage;
                     CheckGameOver();
                 }
+                if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.25f, 0.012f);
+
                 UpdateInGameUI();
             }
 
