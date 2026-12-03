@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class InputManager : MonoBehaviour
@@ -8,11 +9,12 @@ public class InputManager : MonoBehaviour
 
     private CardDisplay selectedCard;
     private CardDisplay hoveredCard;
+    private LandSlot hoveredLandSlot;
 
     [Header("Настройки выделения карт в руке")]
-    [SerializeField] private float hoverLiftAmount = 0.25f; 
+    [SerializeField] private float hoverLiftAmount = 0.25f;
     [SerializeField] private float liftAmount = 0.5f;
-    [SerializeField] private float hoverSpeed = 12f; 
+    [SerializeField] private float hoverSpeed = 12f;
 
     [Header("Настройки полёта карты на стол")]
     [SerializeField] private float playDuration = 0.5f;
@@ -24,6 +26,8 @@ public class InputManager : MonoBehaviour
         bool hasHit = Physics.Raycast(ray, out hit, 100f);
 
         HandleHover(hasHit, hit);
+        UpdateHandPlayableVisuals();
+        UpdateLandSlotsHighlight(hasHit, hit);
 
         if (Input.GetMouseButtonDown(0))
         {
@@ -64,6 +68,66 @@ public class InputManager : MonoBehaviour
         }
     }
 
+    private void UpdateHandPlayableVisuals()
+    {
+        if (playerHandManager == null || turnManager == null) return;
+
+        bool isPlayerTurn = turnManager.turn && turnManager.isGameStarted;
+
+        foreach (GameObject cardObj in playerHandManager.GetCardsInHand())
+        {
+            if (cardObj == null) continue;
+            CardDisplay cd = cardObj.GetComponent<CardDisplay>();
+            if (cd != null)
+            {
+                bool canPlay = isPlayerTurn && playerHandManager.currentMana >= cd.currentMana;
+                cd.UpdatePlayableHighlight(canPlay);
+            }
+        }
+    }
+
+    private void UpdateLandSlotsHighlight(bool hasHit, RaycastHit hit)
+    {
+        if (turnManager == null) return;
+
+        hoveredLandSlot = null;
+        if (hasHit && hit.collider.CompareTag("PlayerLandSlot"))
+        {
+            Transform creatureSlotTransform = hit.collider.transform.Find("Creature_Slot");
+            if (creatureSlotTransform != null)
+            {
+                hoveredLandSlot = creatureSlotTransform.GetComponent<LandSlot>();
+            }
+        }
+
+        List<LandSlot> playerSlots = turnManager.GetSlotsForSide(true);
+        if (playerSlots == null) return;
+
+        // Подсвечиваем слоты только если выбрана карта и на неё хватает маны в твой ход
+        bool showSlots = selectedCard != null
+                         && turnManager.turn
+                         && playerHandManager != null
+                         && playerHandManager.currentMana >= selectedCard.currentMana;
+
+        foreach (LandSlot slot in playerSlots)
+        {
+            if (slot == null) continue;
+
+            if (!showSlots || !slot.IsEmpty())
+            {
+                slot.SetHighlightState(0);
+            }
+            else if (slot == hoveredLandSlot)
+            {
+                slot.SetHighlightState(2); // Прицел наведён прямо на этот пустой слот
+            }
+            else
+            {
+                slot.SetHighlightState(1); // Слот доступен для постановки
+            }
+        }
+    }
+
     private void HandleHover(bool hasHit, RaycastHit hit)
     {
         hoveredCard = null;
@@ -85,7 +149,6 @@ public class InputManager : MonoBehaviour
             CardDisplay cd = cardObj.GetComponent<CardDisplay>();
             if (cd == null || cd.isPlayedOnField) continue;
 
- 
             Transform visual = cardObj.transform.Find("Visual");
             Transform targetTransform = visual != null ? visual : cardObj.transform;
 
@@ -129,6 +192,7 @@ public class InputManager : MonoBehaviour
 
             card.isPlayedOnField = true;
             card.currentSlot = slot;
+            card.UpdatePlayableHighlight(false);
 
             foreach (CardAbility ability in card.cardData.abilities)
             {

@@ -115,4 +115,17 @@ public class CardDisplay : MonoBehaviour
         } 
         
     }
+    public void UpdatePlayableHighlight(bool canPlay)
+    {
+        if (manaText == null) return;
+
+        if (isPlayedOnField)
+        {
+            manaText.color = Color.white;
+            return;
+        }
+
+        manaText.color = canPlay ? Color.green : new Color(0.65f, 0.65f, 0.65f, 1f);
+    }
+
 }
