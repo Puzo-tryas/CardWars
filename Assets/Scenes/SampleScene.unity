@@ -2926,9 +2926,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InputManager
   turnManager: {fileID: 1568698096}
   playerHandManager: {fileID: 1067062059}
+  cardPrefab: {fileID: 6354471890253102328, guid: f9c1ed6ae05623a49a1f3dbac51bb995, type: 3}
   hoverLiftAmount: 0.25
   liftAmount: 0.5
   hoverSpeed: 12
+  inspectOffset: {x: 0, y: 0, z: 0.55}
+  inspectScale: 1.3
   playDuration: 0.35
 --- !u!1 &1604967008 stripped
 GameObject:

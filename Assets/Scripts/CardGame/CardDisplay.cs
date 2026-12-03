@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using TMPro;
 
@@ -23,6 +24,32 @@ public class CardDisplay : MonoBehaviour
 
     [Header("Ссылка на картинку всей карты")]
     public UnityEngine.UI.Image cardArtImage;
+
+    [Header("Настройки эффектов урона и гибели")]
+    [SerializeField] private float damageFlashDuration = 0.22f;
+    [SerializeField] private float shakeIntensity = 0.08f;
+    [SerializeField] private float deathShrinkDuration = 0.25f;
+
+    private Renderer visualRenderer;
+    private Color originalVisualColor = Color.white;
+    private Color originalArtColor = Color.white;
+    private bool isDying = false;
+
+    private void Awake()
+    {
+        // Ищем Renderer либо на дочернем "Visual", либо на самой карте
+        Transform visual = transform.Find("Visual");
+        visualRenderer = visual != null ? visual.GetComponent<Renderer>() : GetComponent<Renderer>();
+
+        if (visualRenderer != null)
+        {
+            originalVisualColor = visualRenderer.material.color;
+        }
+        if (cardArtImage != null)
+        {
+            originalArtColor = cardArtImage.color;
+        }
+    }
 
     void Start()
     {
@@ -55,31 +82,111 @@ public class CardDisplay : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
+        if (isDying) return;
+
         currentHealth -= damage;
+        RefreshVisuals();
 
         if (currentHealth <= 0)
         {
+            isDying = true;
+
             TurnManager turnManager = Object.FindFirstObjectByType<TurnManager>();
             if (turnManager != null)
             {
                 turnManager.ClearSlotForCard(this);
             }
-            
-            foreach(CardAbility ability in cardData.abilities)
+
+            if (cardData != null && cardData.abilities != null)
             {
-                if(ability != null)
+                foreach (CardAbility ability in cardData.abilities)
                 {
-                    ability.OnDeath(this, currentSlot, turnManager);
-                    ability.RemoveAura(this, currentSlot, turnManager);
+                    if (ability != null)
+                    {
+                        ability.OnDeath(this, currentSlot, turnManager);
+                        ability.RemoveAura(this, currentSlot, turnManager);
+                    }
                 }
             }
 
-            turnManager.RecalculateAuras();
-            Destroy(gameObject);
+            if (turnManager != null)
+            {
+                turnManager.RecalculateAuras();
+            }
+
+            // Запускаем красивую анимацию гибели (вспышка + схлопывание) перед Destroy
+            StartCoroutine(AnimateDeathRoutine());
             return;
         }
 
-        RefreshVisuals();
+        // Если карта выжила — запускаем вспышку красным и встряску
+        StopCoroutine(nameof(AnimateDamageRoutine));
+        StartCoroutine(AnimateDamageRoutine());
+    }
+
+    private IEnumerator AnimateDamageRoutine()
+    {
+        Transform visual = transform.Find("Visual");
+        Transform targetTransform = visual != null ? visual : transform;
+        Vector3 startLocalPos = targetTransform.localPosition;
+
+        float elapsed = 0f;
+        while (elapsed < damageFlashDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / damageFlashDuration;
+
+            // Плавный переход от ярко-красного обратно к родному цвету
+            Color flashColor = Color.Lerp(Color.red, Color.white, t);
+            SetCardTint(flashColor);
+
+            // Лёгкая тряска, которая затухает к концу
+            float currentShake = shakeIntensity * (1f - t);
+            Vector3 randomOffset = new Vector3(
+                Random.Range(-currentShake, currentShake),
+                0f,
+                Random.Range(-currentShake, currentShake)
+            );
+            targetTransform.localPosition = startLocalPos + randomOffset;
+
+            yield return null;
+        }
+
+        SetCardTint(Color.white);
+        targetTransform.localPosition = startLocalPos;
+    }
+
+    private IEnumerator AnimateDeathRoutine()
+    {
+        SetCardTint(Color.red);
+
+        Vector3 startScale = transform.localScale;
+        float elapsed = 0f;
+
+        while (elapsed < deathShrinkDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / deathShrinkDuration;
+            // Плавное ускорение схлопывания
+            t = t * t;
+
+            transform.localScale = Vector3.Lerp(startScale, Vector3.zero, t);
+            yield return null;
+        }
+
+        Destroy(gameObject);
+    }
+
+    private void SetCardTint(Color tint)
+    {
+        if (visualRenderer != null)
+        {
+            visualRenderer.material.color = originalVisualColor * tint;
+        }
+        if (cardArtImage != null)
+        {
+            cardArtImage.color = originalArtColor * tint;
+        }
     }
 
     public void RefreshVisuals()
@@ -90,7 +197,7 @@ public class CardDisplay : MonoBehaviour
 
         if (cardData != null)
         {
-            if(currentHealth < cardData.health)
+            if (currentHealth < cardData.health)
             {
                 healthText.color = Color.red;
             }
@@ -103,18 +210,17 @@ public class CardDisplay : MonoBehaviour
                 healthText.color = Color.white;
             }
 
-            if(currentAttack > cardData.attack)
+            if (currentAttack > cardData.attack)
             {
                 attackText.color = Color.green;
             }
             else
             {
                 attackText.color = Color.white;
-
             }
-        } 
-        
+        }
     }
+
     public void UpdatePlayableHighlight(bool canPlay)
     {
         if (manaText == null) return;
@@ -127,5 +233,4 @@ public class CardDisplay : MonoBehaviour
 
         manaText.color = canPlay ? Color.green : new Color(0.65f, 0.65f, 0.65f, 1f);
     }
-
 }

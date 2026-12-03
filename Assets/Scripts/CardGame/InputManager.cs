@@ -6,15 +6,21 @@ public class InputManager : MonoBehaviour
 {
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private HandManager playerHandManager;
+    [SerializeField] private GameObject cardPrefab; // Сюда в Инспекторе перетащи префаб 3D_Card_Template
 
     private CardDisplay selectedCard;
     private CardDisplay hoveredCard;
     private LandSlot hoveredLandSlot;
+    private GameObject inspectPreviewObj; // Временная копия карты перед лицом
 
     [Header("Настройки выделения карт в руке")]
     [SerializeField] private float hoverLiftAmount = 0.25f;
     [SerializeField] private float liftAmount = 0.5f;
     [SerializeField] private float hoverSpeed = 12f;
+
+    [Header("Настройки крупного осмотра карты (ПКМ)")]
+    [SerializeField] private Vector3 inspectOffset = new Vector3(0f, 0f, 1.1f); // Позиция перед камерой
+    [SerializeField] private float inspectScale = 1.2f; // Размер карты при осмотре
 
     [Header("Настройки полёта карты на стол")]
     [SerializeField] private float playDuration = 0.5f;
@@ -25,6 +31,11 @@ public class InputManager : MonoBehaviour
         RaycastHit hit;
         bool hasHit = Physics.Raycast(ray, out hit, 100f);
 
+        HandleInspection(hasHit, hit);
+
+        // Пока осматриваем карту — блокируем клики по столу
+        if (inspectPreviewObj != null) return;
+
         HandleHover(hasHit, hit);
         UpdateHandPlayableVisuals();
         UpdateLandSlotsHighlight(hasHit, hit);
@@ -34,7 +45,6 @@ public class InputManager : MonoBehaviour
             if (hasHit)
             {
                 CardDisplay clickedCard = hit.collider.GetComponentInParent<CardDisplay>();
-
                 if (clickedCard != null)
                 {
                     if (!clickedCard.isPlayerCard || clickedCard.isPlayedOnField) return;
@@ -59,19 +69,72 @@ public class InputManager : MonoBehaviour
                 else if (hit.collider.CompareTag("EndTurnButton"))
                 {
                     if (selectedCard != null) CancelSelection();
-
-                    EndTurnButton endTurnButton = hit.collider.GetComponent<EndTurnButton>();
-                    if (endTurnButton != null) endTurnButton.PressButton();
+                    EndTurnButton btn = hit.collider.GetComponent<EndTurnButton>();
+                    if (btn != null) btn.PressButton();
                 }
             }
             CancelSelection();
         }
     }
 
+    private void HandleInspection(bool hasHit, RaycastHit hit)
+    {
+        if (Input.GetMouseButtonDown(1) && hasHit)
+        {
+            CardDisplay targetCard = hit.collider.GetComponentInParent<CardDisplay>();
+
+            // Разрешаем осмотр ТОЛЬКО если карта твоя ИЛИ она уже выложена ботом на поле!
+            if (targetCard != null && (targetCard.isPlayerCard || targetCard.isPlayedOnField))
+            {
+                CreateInspectPreview(targetCard);
+            }
+        }
+
+        if (Input.GetMouseButtonUp(1) && inspectPreviewObj != null)
+        {
+            Destroy(inspectPreviewObj);
+            inspectPreviewObj = null;
+        }
+    }
+
+    private void CreateInspectPreview(CardDisplay sourceCard)
+    {
+        if (inspectPreviewObj != null) Destroy(inspectPreviewObj);
+        if (cardPrefab == null || sourceCard.cardData == null) return;
+
+        Transform camTransform = Camera.main.transform;
+        inspectPreviewObj = Instantiate(cardPrefab, camTransform);
+        inspectPreviewObj.transform.localPosition = inspectOffset;
+        inspectPreviewObj.transform.localRotation = Quaternion.identity;
+
+        // Берём родной масштаб префаба карты, а не гигантский Vector3.one!
+        inspectPreviewObj.transform.localScale = cardPrefab.transform.localScale * inspectScale;
+
+        // Удаляем коллайдер у превью
+        Collider col = inspectPreviewObj.GetComponent<Collider>();
+        if (col != null) Destroy(col);
+
+        // Отключаем отбрасывание тени у превью-карты, чтобы не затемняла стол
+        Renderer rend = inspectPreviewObj.GetComponentInChildren<Renderer>();
+        if (rend != null)
+        {
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        CardDisplay previewDisplay = inspectPreviewObj.GetComponent<CardDisplay>();
+        if (previewDisplay != null)
+        {
+            previewDisplay.ApplyCardData(sourceCard.cardData);
+            previewDisplay.currentMana = sourceCard.currentMana;
+            previewDisplay.currentAttack = sourceCard.currentAttack;
+            previewDisplay.currentHealth = sourceCard.currentHealth;
+            previewDisplay.RefreshVisuals();
+        }
+    }
+
     private void UpdateHandPlayableVisuals()
     {
         if (playerHandManager == null || turnManager == null) return;
-
         bool isPlayerTurn = turnManager.turn && turnManager.isGameStarted;
 
         foreach (GameObject cardObj in playerHandManager.GetCardsInHand())
@@ -80,8 +143,7 @@ public class InputManager : MonoBehaviour
             CardDisplay cd = cardObj.GetComponent<CardDisplay>();
             if (cd != null)
             {
-                bool canPlay = isPlayerTurn && playerHandManager.currentMana >= cd.currentMana;
-                cd.UpdatePlayableHighlight(canPlay);
+                cd.UpdatePlayableHighlight(isPlayerTurn && playerHandManager.currentMana >= cd.currentMana);
             }
         }
     }
@@ -89,56 +151,36 @@ public class InputManager : MonoBehaviour
     private void UpdateLandSlotsHighlight(bool hasHit, RaycastHit hit)
     {
         if (turnManager == null) return;
-
         hoveredLandSlot = null;
+
         if (hasHit && hit.collider.CompareTag("PlayerLandSlot"))
         {
-            Transform creatureSlotTransform = hit.collider.transform.Find("Creature_Slot");
-            if (creatureSlotTransform != null)
-            {
-                hoveredLandSlot = creatureSlotTransform.GetComponent<LandSlot>();
-            }
+            Transform creatureSlot = hit.collider.transform.Find("Creature_Slot");
+            if (creatureSlot != null) hoveredLandSlot = creatureSlot.GetComponent<LandSlot>();
         }
 
         List<LandSlot> playerSlots = turnManager.GetSlotsForSide(true);
         if (playerSlots == null) return;
 
-        // Подсвечиваем слоты только если выбрана карта и на неё хватает маны в твой ход
-        bool showSlots = selectedCard != null
-                         && turnManager.turn
-                         && playerHandManager != null
+        bool showSlots = selectedCard != null && turnManager.turn && playerHandManager != null
                          && playerHandManager.currentMana >= selectedCard.currentMana;
 
         foreach (LandSlot slot in playerSlots)
         {
             if (slot == null) continue;
-
-            if (!showSlots || !slot.IsEmpty())
-            {
-                slot.SetHighlightState(0);
-            }
-            else if (slot == hoveredLandSlot)
-            {
-                slot.SetHighlightState(2); // Прицел наведён прямо на этот пустой слот
-            }
-            else
-            {
-                slot.SetHighlightState(1); // Слот доступен для постановки
-            }
+            if (!showSlots || !slot.IsEmpty()) slot.SetHighlightState(0);
+            else if (slot == hoveredLandSlot) slot.SetHighlightState(2);
+            else slot.SetHighlightState(1);
         }
     }
 
     private void HandleHover(bool hasHit, RaycastHit hit)
     {
         hoveredCard = null;
-
         if (hasHit)
         {
             CardDisplay card = hit.collider.GetComponentInParent<CardDisplay>();
-            if (card != null && card.isPlayerCard && !card.isPlayedOnField)
-            {
-                hoveredCard = card;
-            }
+            if (card != null && card.isPlayerCard && !card.isPlayedOnField) hoveredCard = card;
         }
 
         if (playerHandManager == null) return;
@@ -183,13 +225,12 @@ public class InputManager : MonoBehaviour
     public void MoveCardToSlot(CardDisplay card, Transform landTransform)
     {
         card.transform.SetParent(null);
-
         LandSlot slot = landTransform.GetComponent<LandSlot>();
+
         if (slot != null)
         {
             slot.currentCardOnSlot = card;
             turnManager.RecalculateAuras();
-
             card.isPlayedOnField = true;
             card.currentSlot = slot;
             card.UpdatePlayableHighlight(false);
@@ -217,31 +258,19 @@ public class InputManager : MonoBehaviour
         while (elapsed < playDuration)
         {
             if (cardTransform == null) yield break;
-
             elapsed += Time.deltaTime;
-            float t = elapsed / playDuration;
-            t = 1f - Mathf.Pow(1f - t, 3f);
+            float t = 1f - Mathf.Pow(1f - (elapsed / playDuration), 3f);
 
             cardTransform.position = Vector3.Lerp(startPos, targetPos, t);
             cardTransform.rotation = Quaternion.Lerp(startRot, targetRot, t);
-
             yield return null;
         }
 
-        if (cardTransform != null)
-        {
+        if (cardTransform != null){
             cardTransform.position = targetPos;
             cardTransform.rotation = targetRot;
         }
     }
-
-    private void CancelSelection()
-    {
-        selectedCard = null;
-    }
-
-    private void SelectCard(CardDisplay card)
-    {
-        selectedCard = card;
-    }
+    private void CancelSelection() => selectedCard = null;
+    private void SelectCard(CardDisplay card) => selectedCard = card;
 }
