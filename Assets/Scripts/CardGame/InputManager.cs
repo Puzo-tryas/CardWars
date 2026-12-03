@@ -1,17 +1,19 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 public class InputManager : MonoBehaviour
 {
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private HandManager playerHandManager;
-    [SerializeField] private GameObject cardPrefab; // Сюда в Инспекторе перетащи префаб 3D_Card_Template
+    [SerializeField] private GameObject cardPrefab;
 
     private CardDisplay selectedCard;
     private CardDisplay hoveredCard;
+    private CardDisplay inspectedCard;
     private LandSlot hoveredLandSlot;
-    private GameObject inspectPreviewObj; // Временная копия карты перед лицом
+    private GameObject inspectPreviewObj;
 
     [Header("Настройки выделения карт в руке")]
     [SerializeField] private float hoverLiftAmount = 0.25f;
@@ -19,11 +21,15 @@ public class InputManager : MonoBehaviour
     [SerializeField] private float hoverSpeed = 12f;
 
     [Header("Настройки крупного осмотра карты (ПКМ)")]
-    [SerializeField] private Vector3 inspectOffset = new Vector3(0f, 0f, 1.1f); // Позиция перед камерой
-    [SerializeField] private float inspectScale = 1.2f; // Размер карты при осмотре
+    [SerializeField] private Vector3 inspectOffset = new Vector3(-0.2f, 0f, 0.65f);
+    [SerializeField] private float inspectScale = 1.3f;
 
     [Header("Настройки полёта карты на стол")]
-    [SerializeField] private float playDuration = 0.5f;
+    [SerializeField] private float playDuration = 0.35f;
+
+    [Header("Подсказка статов при наведении на карту на столе")]
+    [SerializeField] private GameObject tooltipPanel;
+    [SerializeField] private TMP_Text tooltipText;
 
     private void Update()
     {
@@ -32,8 +38,8 @@ public class InputManager : MonoBehaviour
         bool hasHit = Physics.Raycast(ray, out hit, 100f);
 
         HandleInspection(hasHit, hit);
+        UpdateFieldCardTooltip(hasHit, hit);
 
-        // Пока осматриваем карту — блокируем клики по столу
         if (inspectPreviewObj != null) return;
 
         HandleHover(hasHit, hit);
@@ -77,13 +83,31 @@ public class InputManager : MonoBehaviour
         }
     }
 
+    private void UpdateFieldCardTooltip(bool hasHit, RaycastHit hit)
+    {
+        if (tooltipPanel == null || tooltipText == null) return;
+
+        if (hasHit && inspectPreviewObj == null)
+        {
+            CardDisplay card = hit.collider.GetComponentInParent<CardDisplay>();
+            if (card != null && card.isPlayedOnField && card.cardData != null)
+            {
+                tooltipPanel.SetActive(true);
+                tooltipText.text = $"<b>{card.cardData.cardName}</b>\n" +
+                                   $"<color=#FF6B6B>Атака: {card.currentAttack}</color>  |  " +
+                                   $"<color=#6BCB77>HP: {card.currentHealth}</color>";
+                return;
+            }
+        }
+
+        tooltipPanel.SetActive(false);
+    }
+
     private void HandleInspection(bool hasHit, RaycastHit hit)
     {
         if (Input.GetMouseButtonDown(1) && hasHit)
         {
             CardDisplay targetCard = hit.collider.GetComponentInParent<CardDisplay>();
-
-            // Разрешаем осмотр ТОЛЬКО если карта твоя ИЛИ она уже выложена ботом на поле!
             if (targetCard != null && (targetCard.isPlayerCard || targetCard.isPlayedOnField))
             {
                 CreateInspectPreview(targetCard);
@@ -106,15 +130,11 @@ public class InputManager : MonoBehaviour
         inspectPreviewObj = Instantiate(cardPrefab, camTransform);
         inspectPreviewObj.transform.localPosition = inspectOffset;
         inspectPreviewObj.transform.localRotation = Quaternion.identity;
-
-        // Берём родной масштаб префаба карты, а не гигантский Vector3.one!
         inspectPreviewObj.transform.localScale = cardPrefab.transform.localScale * inspectScale;
 
-        // Удаляем коллайдер у превью
         Collider col = inspectPreviewObj.GetComponent<Collider>();
         if (col != null) Destroy(col);
 
-        // Отключаем отбрасывание тени у превью-карты, чтобы не затемняла стол
         Renderer rend = inspectPreviewObj.GetComponentInChildren<Renderer>();
         if (rend != null)
         {
@@ -246,27 +266,24 @@ public class InputManager : MonoBehaviour
         }
 
         Quaternion targetRotation = landTransform.rotation * Quaternion.Euler(90f, 0f, 0f);
-        StartCoroutine(AnimateCardToSlot(card.transform, landTransform.position, targetRotation));
+        StartCoroutine(AnimateCardToSlot(card.transform, landTransform.position + Vector3.up * 0.015f, targetRotation));
     }
-
     private IEnumerator AnimateCardToSlot(Transform cardTransform, Vector3 targetPos, Quaternion targetRot)
     {
         Vector3 startPos = cardTransform.position;
         Quaternion startRot = cardTransform.rotation;
         float elapsed = 0f;
-
         while (elapsed < playDuration)
         {
             if (cardTransform == null) yield break;
             elapsed += Time.deltaTime;
             float t = 1f - Mathf.Pow(1f - (elapsed / playDuration), 3f);
-
             cardTransform.position = Vector3.Lerp(startPos, targetPos, t);
             cardTransform.rotation = Quaternion.Lerp(startRot, targetRot, t);
             yield return null;
         }
-
-        if (cardTransform != null){
+        if (cardTransform != null)
+        {
             cardTransform.position = targetPos;
             cardTransform.rotation = targetRot;
         }
