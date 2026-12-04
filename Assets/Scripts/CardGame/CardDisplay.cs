@@ -1,6 +1,7 @@
 using System.Collections;
-using UnityEngine;
 using TMPro;
+using UnityEngine;
+using static CardData;
 
 public class CardDisplay : MonoBehaviour
 {
@@ -89,39 +90,45 @@ public class CardDisplay : MonoBehaviour
 
         if (currentHealth <= 0)
         {
-            isDying = true;
-
-            TurnManager turnManager = Object.FindFirstObjectByType<TurnManager>();
-            if (turnManager != null)
-            {
-                turnManager.ClearSlotForCard(this);
-            }
-
-            if (cardData != null && cardData.abilities != null)
-            {
-                foreach (CardAbility ability in cardData.abilities)
-                {
-                    if (ability != null)
-                    {
-                        ability.OnDeath(this, currentSlot, turnManager);
-                        ability.RemoveAura(this, currentSlot, turnManager);
-                    }
-                }
-            }
-
-            if (turnManager != null)
-            {
-                turnManager.RecalculateAuras();
-            }
-
-            // Запускаем красивую анимацию гибели (вспышка + схлопывание) перед Destroy
-            StartCoroutine(AnimateDeathRoutine());
+            Die();
             return;
         }
 
         // Если карта выжила — запускаем вспышку красным и встряску
         StopCoroutine(nameof(AnimateDamageRoutine));
         StartCoroutine(AnimateDamageRoutine());
+    }
+
+    public void Die()
+    {
+        if (isDying) return;
+        isDying = true;
+
+        TurnManager turnManager = Object.FindFirstObjectByType<TurnManager>();
+        if (turnManager != null)
+        {
+            turnManager.ClearSlotForCard(this);
+        }
+
+        if (cardData != null && cardData.abilities != null)
+        {
+            foreach (CardAbility ability in cardData.abilities)
+            {
+                if (ability != null)
+                {
+                    ability.OnDeath(this, currentSlot, turnManager);
+                    ability.RemoveAura(this, currentSlot, turnManager);
+                }
+            }
+        }
+
+        if (turnManager != null)
+        {
+            turnManager.RecalculateAuras();
+        }
+
+        // Запускаем красивую анимацию гибели (вспышка + схлопывание) перед Destroy
+        StartCoroutine(AnimateDeathRoutine());
     }
 
     private IEnumerator AnimateDamageRoutine()
@@ -191,6 +198,11 @@ public class CardDisplay : MonoBehaviour
 
     public void RefreshVisuals()
     {
+        bool isCreature = cardData.cardType == CardType.Creature;
+
+        if (attackText != null) attackText.gameObject.SetActive(isCreature);
+        if (healthText != null) healthText.gameObject.SetActive(isCreature);
+
         manaText.text = currentMana.ToString();
         attackText.text = currentAttack.ToString();
         healthText.text = currentHealth.ToString();

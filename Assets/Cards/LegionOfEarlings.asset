@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: LegionOfEarlings
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: "\u041B\u0435\u0433\u0438\u043E\u043D \u043F\u043E\u0447\u0430\u0442\u043E\u0447\u043A\u043E\u0432"
+  cardType: 0
+  faction: 1
   manaCost: 2
   attack: 2
   health: 8

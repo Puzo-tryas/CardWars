@@ -1,7 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 using TMPro;
+using Unity.Collections.Tests.CoreCLR.TestJobs;
+using UnityEngine;
+using static CardData;
 
 public class InputManager : MonoBehaviour
 {
@@ -53,11 +55,34 @@ public class InputManager : MonoBehaviour
                 CardDisplay clickedCard = hit.collider.GetComponentInParent<CardDisplay>();
                 if (clickedCard != null)
                 {
-                    if (!clickedCard.isPlayerCard || clickedCard.isPlayedOnField) return;
-                    SelectCard(clickedCard);
+                    // Если кликнули по своей карте в руке — переключаем выбор на неё
+                    if (clickedCard.isPlayerCard && !clickedCard.isPlayedOnField)
+                    {
+                        SelectCard(clickedCard);
+                        return;
+                    }
+
+                    // Если в руках выбрано заклинание и мы кликнули по карте на столе — применяем заклинание!
+                    if (selectedCard != null && selectedCard.cardData != null && selectedCard.cardData.cardType == CardType.Spell)
+                    {
+                        PlayCard(selectedCard, null);
+                        return;
+                    }
+
                     return;
                 }
 
+                // Если в руках выбрано заклинание и кликнули по любому слоту (своему или вражескому) или столу
+                if (selectedCard != null && selectedCard.cardData != null && selectedCard.cardData.cardType == CardType.Spell)
+                {
+                    if (hit.collider.CompareTag("PlayerLandSlot") || hit.collider.CompareTag("BotLandSlot"))
+                    {
+                        PlayCard(selectedCard, null);
+                        return;
+                    }
+                }
+
+                // Обычная выкладка существа/здания на свой пустой слот
                 if (hit.collider.CompareTag("PlayerLandSlot"))
                 {
                     Transform creatureSlotTransform = hit.collider.transform.Find("Creature_Slot");
@@ -237,7 +262,15 @@ public class InputManager : MonoBehaviour
             selectedCard = null;
 
             playerHandManager.RemoveCardFromHand(card.gameObject);
-            MoveCardToSlot(card, landTransform);
+
+            if(card.cardData != null && card.cardData.cardType == CardData.CardType.Spell)
+            {
+                CastSpell(card);
+            }
+            else
+            {
+                MoveCardToSlot(card, landTransform);
+            }
         }
         turnManager.UpdateInGameUI();
     }
@@ -268,6 +301,22 @@ public class InputManager : MonoBehaviour
         Quaternion targetRotation = landTransform.rotation * Quaternion.Euler(90f, 0f, 0f);
         StartCoroutine(AnimateCardToSlot(card.transform, landTransform.position + Vector3.up * 0.015f, targetRotation));
     }
+    public void CastSpell(CardDisplay spellCard)
+    {
+        if (spellCard.cardData.abilities != null)
+        {
+            foreach (CardAbility ability in spellCard.cardData.abilities)
+            {
+                if (ability != null)
+                {
+                    ability.OnPlay(spellCard, null, turnManager);
+                }
+            }
+        }
+
+        Destroy(spellCard.gameObject);
+    }
+
     private IEnumerator AnimateCardToSlot(Transform cardTransform, Vector3 targetPos, Quaternion targetRot)
     {
         Vector3 startPos = cardTransform.position;

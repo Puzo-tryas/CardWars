@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0e05128e29be4a4dbc42e044bb4399f, type: 3}
+  m_Name: BrainStorm
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: "\u041A\u0440\u043E\u0432\u0430\u0432\u044B\u0439 \u0448\u0442\u043E\u0440\u043C"
+  cardType: 1
+  faction: 0
+  manaCost: 1
+  attack: 0
+  health: 0
+  cardArt: {fileID: -2615874204119335, guid: a3e5e3653aa6f494081d65cb64f9eef1, type: 3}
+  abilities:
+  - {fileID: 11400000, guid: 5537e6d0d5f4f99438433a5f7caefc22, type: 2}

@@ -505,13 +505,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeckManager
   allCardsInGame:
-  - {fileID: 11400000, guid: 3d323fced241bbd42a16ea4a014db1c0, type: 2}
   - {fileID: 11400000, guid: 52f07011b004f284aa87cb2f46695514, type: 2}
   - {fileID: 11400000, guid: 52f07011b004f284aa87cb2f46695514, type: 2}
   - {fileID: 11400000, guid: 3d323fced241bbd42a16ea4a014db1c0, type: 2}
   - {fileID: 11400000, guid: 3d323fced241bbd42a16ea4a014db1c0, type: 2}
-  - {fileID: 11400000, guid: 3d323fced241bbd42a16ea4a014db1c0, type: 2}
-  - {fileID: 11400000, guid: 3d323fced241bbd42a16ea4a014db1c0, type: 2}
+  - {fileID: 11400000, guid: 4f93ec3f8d1a70e408e6f0c6fdb96f45, type: 2}
+  - {fileID: 11400000, guid: 4f93ec3f8d1a70e408e6f0c6fdb96f45, type: 2}
+  - {fileID: 11400000, guid: 70e8b893234664745868b3a120f196ba, type: 2}
+  - {fileID: 11400000, guid: 70e8b893234664745868b3a120f196ba, type: 2}
 --- !u!1 &299101140
 GameObject:
   m_ObjectHideFlags: 0
@@ -2332,8 +2333,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d710c7c9e6aed07419914929d1d1fc5e, type: 2}
   - {fileID: 11400000, guid: 30465a4a5bd401f4cab87f7cb3acdd1f, type: 2}
   - {fileID: 11400000, guid: 30465a4a5bd401f4cab87f7cb3acdd1f, type: 2}
-  - {fileID: 11400000, guid: 30465a4a5bd401f4cab87f7cb3acdd1f, type: 2}
-  - {fileID: 11400000, guid: 30465a4a5bd401f4cab87f7cb3acdd1f, type: 2}
+  - {fileID: 11400000, guid: 69f847a4afd6f8a4abc1d28d4b325690, type: 2}
+  - {fileID: 11400000, guid: 69f847a4afd6f8a4abc1d28d4b325690, type: 2}
   - {fileID: 11400000, guid: 6778acad2c1bcca4f9fa6ef5ea46578d, type: 2}
   - {fileID: 11400000, guid: 6778acad2c1bcca4f9fa6ef5ea46578d, type: 2}
 --- !u!1 &1190859435
@@ -3022,6 +3023,7 @@ MonoBehaviour:
   turn: 0
   isGameStarted: 0
   isGamePaused: 0
+  waitingTime: 1
 --- !u!114 &1568698097
 MonoBehaviour:
   m_ObjectHideFlags: 0

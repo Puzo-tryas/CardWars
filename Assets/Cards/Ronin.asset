@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Ronin
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: "\u041A\u0443\u043A\u0443\u0440\u0443\u0437\u043D\u044B\u0439 \u0440\u043E\u043D\u0438\u043D"
+  cardType: 0
+  faction: 1
   manaCost: 1
   attack: 1
   health: 6

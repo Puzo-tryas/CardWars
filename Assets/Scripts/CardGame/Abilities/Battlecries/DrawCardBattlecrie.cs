@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "New Draw Card Battlecry", menuName = "Card Abilities/Battlecry/Draw Cards")]
+[CreateAssetMenu(fileName = "New Draw Card Battlecries", menuName = "Card Abilities/Battlecries/Draw Cards")]
 public class DrawCardBattlecrie : CardAbility
 {
     [Header("Настройки добора")]

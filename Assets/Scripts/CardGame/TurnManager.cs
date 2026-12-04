@@ -1,8 +1,9 @@
     using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 using TMPro;
+using UnityEngine;
+using static CardData;
 
 public class TurnManager : MonoBehaviour
 {
@@ -259,9 +260,10 @@ public class TurnManager : MonoBehaviour
         }
     }
 
+    [SerializeField] private float waitingTime = 1f;
     private IEnumerator BotTurnRoutine()
     {
-        yield return new WaitForSeconds(1.0f);
+        yield return new WaitForSeconds(2.0f);
 
         bool madeAction = true;
 
@@ -275,12 +277,13 @@ public class TurnManager : MonoBehaviour
             madeAction = false;
             List<GameObject> botCards = botHandManager.GetCardsInHand();
 
-            foreach (GameObject cardObj in botCards)
+            LandSlot freeSlot = null;
+            foreach (LandSlot slot in botCreatureSlots)
             {
-                CardDisplay cd = cardObj.GetComponent<CardDisplay>();
-                if (cd != null)
+                if (slot != null && slot.IsEmpty())
                 {
-                    cd.isPlayerCard = false;
+                    freeSlot = slot;
+                    break;
                 }
             }
 
@@ -290,7 +293,37 @@ public class TurnManager : MonoBehaviour
             foreach (GameObject cardObj in botCards)
             {
                 CardDisplay cd = cardObj.GetComponent<CardDisplay>();
-                if (cd != null && cd.currentMana <= botHandManager.currentMana)
+                if (cd == null) continue;
+
+                cd.isPlayerCard = false;
+
+                // Проверяем ману
+                if (cd.currentMana > botHandManager.currentMana) continue;
+
+                bool isSpell = cd.cardData != null && cd.cardData.cardType == CardType.Spell;
+
+                // --- НАЧАЛО НОВОГО БЛОКА ---
+                if (isSpell)
+                {
+                    bool isUseful = true;
+                    if (cd.cardData.abilities != null)
+                    {
+                        foreach (CardAbility ability in cd.cardData.abilities)
+                        {
+                            if (ability != null && !ability.CanBotPlay(cd, this))
+                            {
+                                isUseful = false;
+                                break;
+                            }
+                        }
+                    }
+
+                    // Если заклинание сейчас бесполезно (например, стол пустой), пропускаем карту
+                    if (!isUseful) continue;
+                }
+                // --- КОНЕЦ НОВОГО БЛОКА ---
+
+                if (isSpell || freeSlot != null)
                 {
                     cardToPlay = cardObj;
                     cardComponent = cd;
@@ -298,30 +331,38 @@ public class TurnManager : MonoBehaviour
                 }
             }
 
-            if (cardToPlay != null)
+            if (cardToPlay != null && cardComponent != null)
             {
-                LandSlot freeSlot = null;
-                foreach (LandSlot slot in botCreatureSlots)
+                botHandManager.SpendMana(cardComponent.currentMana);
+                botHandManager.RemoveCardFromHand(cardToPlay);
+
+                bool isSpell = cardComponent.cardData != null && cardComponent.cardData.cardType == CardType.Spell;
+
+                if (isSpell)
                 {
-                    if (slot.IsEmpty())
+                    // Активируем способности заклинания
+                    if (cardComponent.cardData.abilities != null)
                     {
-                        freeSlot = slot;
-                        break;
+                        foreach (CardAbility ability in cardComponent.cardData.abilities)
+                        {
+                            if (ability != null)
+                            {
+                                ability.OnPlay(cardComponent, null, this);
+                            }
+                        }
                     }
-                }
 
-                if (freeSlot != null)
+                    Destroy(cardToPlay);
+                }
+                else if (freeSlot != null)
                 {
-                    botHandManager.SpendMana(cardComponent.currentMana);
-                    botHandManager.RemoveCardFromHand(cardToPlay);
-
                     inputManager.MoveCardToSlot(cardComponent, freeSlot.transform);
-
-                    botHandManager.UpdateCardPositions();
-
-                    madeAction = true;
-                    yield return new WaitForSeconds(0.8f);
                 }
+
+                botHandManager.UpdateCardPositions();
+
+                madeAction = true;
+                yield return new WaitForSeconds(0.8f);
             }
         }
 
