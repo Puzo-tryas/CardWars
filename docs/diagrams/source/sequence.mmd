@@ -1,0 +1,32 @@
+%% Диаграмма последовательности: розыгрыш карты существа игроком.
+%% Основной успешный сценарий; ветви «не ход игрока» и «мана не списана»
+%% показаны на диаграмме активности.
+sequenceDiagram
+    actor Player as Игрок
+    participant Input as InputManager
+    participant Slot as LandSlot
+    participant Hand as HandManager
+    participant Card as CardDisplay
+    participant Turn as TurnManager
+    participant Ability as CardAbility
+
+    Player->>Input: ЛКМ по своей карте в руке
+    Input->>Input: SelectCard(card)
+    Player->>Input: ЛКМ по коллайдеру PlayerLandSlot
+    Input->>Slot: GetComponent(LandSlot) / IsEmpty()
+    Slot-->>Input: true (слот свободен)
+    Input->>Input: PlayCard(selectedCard, landTransform); проверка turn
+    Input->>Hand: SpendMana(card.currentMana)
+    Hand-->>Input: true (мана списана)
+    Input->>Hand: RemoveCardFromHand(card.gameObject)
+    Input->>Hand: UpdateCardPositions()
+    Input->>Input: MoveCardToSlot(card, landTransform)
+    Input->>Slot: slot.currentCardOnSlot = card
+    Input->>Turn: RecalculateAuras()
+    Turn->>Card: currentAttack = baseAttack; RefreshVisuals()
+    Input->>Card: isPlayedOnField = true; currentSlot = slot
+    Input->>Ability: OnPlay(card, slot, turnManager)
+    Input->>Ability: ApplyAura(card, slot, turnManager)
+    Input->>Input: StartCoroutine(AnimateCardToSlot(...))
+    Input->>Turn: UpdateInGameUI()
+    Note over Input,Hand: При SpendMana == false карта остаётся в руке; эта ветка не входит в основной успешный сценарий.

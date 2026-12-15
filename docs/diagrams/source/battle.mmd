@@ -1,0 +1,106 @@
+%% Диаграмма классов подсистемы «Управление партией и полем».
+%% Сверено с Assets/Scripts/CardGame/{TurnManager,InputManager,LandSlot,EndTurnButton}.cs
+classDiagram
+    direction TB
+
+    class CameraControll {
+        +GameObject mainCamera
+        +float sensivity
+        +SetResultMenu(bool open) void
+        +LeaveTable() bool
+    }
+
+    class TurnManager {
+        +HandManager playerHandManager
+        +HandManager botHandManager
+        -DeckManager playerDeck
+        -DeckManager botDeck
+        -List~LandSlot~ playerCreatureSlots
+        -List~LandSlot~ botCreatureSlots
+        -int playerHP
+        -int botHP
+        +bool turn
+        +bool isGameStarted
+        +bool isGamePaused
+        -bool isBattling
+        -InputManager inputManager
+        +StartGame() void
+        +EndTurn() void
+        +StartBattlePhase() void
+        +ClearSlotForCard(CardDisplay deadCard) void
+        +UpdateInGameUI() void
+        +ContinueGame() void
+        +DrawCardsForSide(bool isPlayer, int count) void
+        +GetSlotsForSide(bool isPlayer) List~LandSlot~
+        +RecalculateAuras() void
+    }
+
+    class EndTurnButton {
+        -TurnManager turnManager
+        +PressButton() void
+    }
+
+    class InputManager {
+        -TurnManager turnManager
+        -HandManager playerHandManager
+        -CardDisplay selectedCard
+        -CardDisplay hoveredCard
+        -LandSlot hoveredLandSlot
+        -GameObject cardPrefab
+        -PlayCard(CardDisplay card, Transform landTransform) void
+        +MoveCardToSlot(CardDisplay card, Transform landTransform) void
+        +CastSpell(CardDisplay spellCard) void
+    }
+
+    class LandSlot {
+        +CardDisplay currentCardOnSlot
+        +IsEmpty() bool
+        +SetHighlightState(int state) void
+    }
+
+    class HandManager {
+        +int currentMana
+        +SpendMana(int amount) bool
+        +RemoveCardFromHand(GameObject card) void
+        +GetCardsInHand() List~GameObject~
+    }
+
+    class DeckManager {
+        -List~CardData~ cardsInDeck
+        +DrawCard() CardData
+        +ResetDeck() void
+    }
+
+    class CardDisplay {
+        +bool isPlayerCard
+        +bool isPlayedOnField
+        +LandSlot currentSlot
+        +int currentAttack
+        +int currentHealth
+        +TakeDamage(int damage) void
+        +RefreshVisuals() void
+        +Die() void
+    }
+
+    class CardAbility {
+        <<abstract>>
+        +OnPlay(CardDisplay sourceCard, LandSlot slot, TurnManager turnManager) void
+        +ApplyAura(CardDisplay sourceCard, LandSlot slot, TurnManager turnManager) void
+        +OnDeath(CardDisplay sourceCard, LandSlot slot, TurnManager turnManager) void
+    }
+
+    TurnManager --> CameraControll : cameraControll
+    TurnManager --> EndTurnButton : endTurnButton
+    EndTurnButton --> TurnManager : StartBattlePhase()
+    TurnManager --> InputManager : inputManager
+    InputManager --> TurnManager : UpdateInGameUI / RecalculateAuras
+    InputManager --> HandManager : playerHandManager
+    TurnManager "1" --> "2" HandManager : player / bot
+    TurnManager "1" --> "2" DeckManager : player / bot
+    TurnManager "1" --> "2" LandSlot : списки слотов
+    InputManager --> LandSlot : currentCardOnSlot / IsEmpty
+    InputManager --> CardDisplay : card / selectedCard
+    LandSlot --> CardDisplay : currentCardOnSlot 0..1
+    CardDisplay --> LandSlot : currentSlot 0..1
+    TurnManager ..> CardDisplay : TakeDamage / RefreshVisuals
+    TurnManager ..> CardAbility : ApplyAura / OnPlay / OnDeath
