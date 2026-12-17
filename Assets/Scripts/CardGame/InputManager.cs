@@ -72,7 +72,7 @@ public class InputManager : MonoBehaviour
                     return;
                 }
 
-                // Если в руках выбрано заклинание и кликнули по любому слоту (своему или вражескому) или столу
+                // Если в руках выбрано заклинание и кликнули по любому слоту (своему или вражескому)
                 if (selectedCard != null && selectedCard.cardData != null && selectedCard.cardData.cardType == CardType.Spell)
                 {
                     if (hit.collider.CompareTag("PlayerLandSlot") || hit.collider.CompareTag("BotLandSlot"))
@@ -89,10 +89,15 @@ public class InputManager : MonoBehaviour
                     if (creatureSlotTransform != null)
                     {
                         LandSlot slot = creatureSlotTransform.GetComponent<LandSlot>();
-                        if (selectedCard != null && slot != null && slot.IsEmpty())
-                        {
-                            PlayCard(selectedCard, creatureSlotTransform);
-                            return;
+                        if(selectedCard != null && slot != null)
+                    {
+                            bool isBuilding = selectedCard.cardData != null && selectedCard.cardData.cardType == CardType.Building;
+
+                            if ((isBuilding && slot.IsBuildingSlotEmpty()) || (!isBuilding && slot.IsEmpty()))
+                            {
+                                PlayCard(selectedCard, creatureSlotTransform);
+                                return;
+                            }
                         }
                     }
                     return;
@@ -279,10 +284,27 @@ public class InputManager : MonoBehaviour
     {
         card.transform.SetParent(null);
         LandSlot slot = landTransform.GetComponent<LandSlot>();
+        bool isBuilding = card.cardData != null && card.cardData.cardType == CardType.Building;
+
+        Transform targetAnchor = landTransform;
 
         if (slot != null)
         {
-            slot.currentCardOnSlot = card;
+            if (isBuilding)
+            {
+                slot.currentBuildingOnSlot = card;
+
+                if (landTransform.parent != null)
+                {
+                    Transform buildingSlot = landTransform.parent.Find("Building_Slot");
+                    if (buildingSlot != null) targetAnchor = buildingSlot;
+                }
+            }
+            else
+            {
+                slot.currentCardOnSlot = card;
+            }
+
             turnManager.RecalculateAuras();
             card.isPlayedOnField = true;
             card.currentSlot = slot;
@@ -298,8 +320,8 @@ public class InputManager : MonoBehaviour
             }
         }
 
-        Quaternion targetRotation = landTransform.rotation * Quaternion.Euler(90f, 0f, 0f);
-        StartCoroutine(AnimateCardToSlot(card.transform, landTransform.position + Vector3.up * 0.015f, targetRotation));
+        Quaternion targetRotation = targetAnchor.rotation * Quaternion.Euler(90f, 0f, 0f);
+        StartCoroutine(AnimateCardToSlot(card.transform, targetAnchor.position + Vector3.up * 0.015f, targetRotation));
     }
     public void CastSpell(CardDisplay spellCard)
     {

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0e05128e29be4a4dbc42e044bb4399f, type: 3}
+  m_Name: SkyCastle
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: "\u041D\u0435\u0431\u0435\u0441\u043D\u044B\u0439 \u0437\u0430\u043C\u043E\u043A"
+  cardType: 2
+  faction: 0
+  manaCost: 1
+  attack: 0
+  health: 0
+  cardArt: {fileID: 0}
+  abilities:
+  - {fileID: 11400000, guid: 9c4d87ab6efb1ff46a89b44642869961, type: 2}

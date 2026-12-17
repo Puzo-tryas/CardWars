@@ -3,6 +3,7 @@ using UnityEngine;
 public class LandSlot : MonoBehaviour
 {
     public CardDisplay currentCardOnSlot;
+    public CardDisplay currentBuildingOnSlot;
 
     [Header("Настройки подсветки слота")]
     [SerializeField] private Color availableGlowColor = new Color(0.15f, 0.55f, 0.2f, 1f); // Мягкий зелёный
@@ -36,6 +37,10 @@ public class LandSlot : MonoBehaviour
     public bool IsEmpty()
     {
         return currentCardOnSlot == null;
+    }
+    public bool IsBuildingSlotEmpty()
+    {
+        return currentBuildingOnSlot == null;
     }
 
     // 0 = выкл, 1 = слот свободен (мягкая подсветка), 2 = прицел наведён на этот слот (яркая подсветка)

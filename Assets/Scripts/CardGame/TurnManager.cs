@@ -374,6 +374,28 @@ public class TurnManager : MonoBehaviour
                 }
             }
 
+            LandSlot freeBuildingSlot = null;
+            foreach (LandSlot slot in botCreatureSlots)
+            {
+                if (slot != null && slot.IsBuildingSlotEmpty() && !slot.IsEmpty())
+                {
+                    freeBuildingSlot = slot;
+                    break;
+                }
+            }
+
+            if (freeBuildingSlot == null)
+            {
+                foreach (LandSlot slot in botCreatureSlots)
+                {
+                    if (slot != null && slot.IsBuildingSlotEmpty())
+                    {
+                        freeBuildingSlot = slot;
+                        break;
+                    }
+                }
+            }
+
             GameObject cardToPlay = null;
             CardDisplay cardComponent = null;
 
@@ -437,6 +459,10 @@ public class TurnManager : MonoBehaviour
                     cardComponent.cardData.cardType ==
                     CardType.Spell;
 
+                bool isBuilding =
+                cardComponent.cardData != null &&
+                cardComponent.cardData.cardType == CardType.Building;
+
                 if (isSpell)
                 {
                     if (cardComponent.cardData.abilities != null)
@@ -457,6 +483,15 @@ public class TurnManager : MonoBehaviour
 
                     Destroy(cardToPlay);
                 }
+
+                else if (isBuilding && freeBuildingSlot != null)
+                {
+                    inputManager.MoveCardToSlot(
+                        cardComponent,
+                        freeBuildingSlot.transform
+                    );
+                }
+
                 else if (freeSlot != null)
                 {
                     inputManager.MoveCardToSlot(
@@ -705,7 +740,24 @@ public class TurnManager : MonoBehaviour
                     }
                 }
             }
+
+            if (!slot.IsBuildingSlotEmpty())
+            {
+                CardDisplay building = slot.currentBuildingOnSlot;
+                if (building != null && building.cardData != null && building.cardData.abilities != null)
+                {
+                    foreach (CardAbility ability in building.cardData.abilities)
+                    {
+                        if (ability != null)
+                        {
+                            ability.ApplyAura(building, slot, this);
+                        }
+                    }
+                }
+            }
         }
+
+
 
         foreach (LandSlot slot in allSlots)
         {
