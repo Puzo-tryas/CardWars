@@ -123,15 +123,28 @@ public class InputManager : MonoBehaviour
             if (card != null && card.isPlayedOnField && card.cardData != null)
             {
                 tooltipPanel.SetActive(true);
-                tooltipText.text = $"<b>{card.cardData.cardName}</b>\n" +
-                                   $"<color=#FF6B6B>Атака: {card.currentAttack}</color>  |  " +
-                                   $"<color=#6BCB77>HP: {card.currentHealth}</color>";
+
+                // Если это строение (Building) — не показываем атаку и HP, выводим описание
+                if (card.cardData.cardType == CardType.Building)
+                {
+                    string desc = card.descriptionText != null ? card.descriptionText.text.Trim() : "";
+                    tooltipText.text = string.IsNullOrEmpty(desc)
+                        ? $"<b>{card.cardData.cardName}</b>\n<color=#FFD166>Строение</color>"
+                        : $"<b>{card.cardData.cardName}</b>\n<color=#E0E0E0>{desc}</color>";
+                }
+                else
+                {
+                    tooltipText.text = $"<b>{card.cardData.cardName}</b>\n" +
+                                       $"<color=#FF6B6B>Атака: {card.currentAttack}</color>  |  " +
+                                       $"<color=#6BCB77>HP: {card.currentHealth}</color>";
+                }
                 return;
             }
         }
 
         tooltipPanel.SetActive(false);
     }
+
 
     private void HandleInspection(bool hasHit, RaycastHit hit)
     {
@@ -203,26 +216,68 @@ public class InputManager : MonoBehaviour
         if (turnManager == null) return;
         hoveredLandSlot = null;
 
-        if (hasHit && hit.collider.CompareTag("PlayerLandSlot"))
+        // Определяем, на какой слот сейчас смотрит игрок (включая слоты бота, если в руке заклинание, или если прицел попал в карту на слоте)
+        if (hasHit)
         {
-            Transform creatureSlot = hit.collider.transform.Find("Creature_Slot");
-            if (creatureSlot != null) hoveredLandSlot = creatureSlot.GetComponent<LandSlot>();
+            if (hit.collider.CompareTag("PlayerLandSlot") || hit.collider.CompareTag("BotLandSlot"))
+            {
+                Transform creatureSlot = hit.collider.transform.Find("Creature_Slot");
+                if (creatureSlot != null) hoveredLandSlot = creatureSlot.GetComponent<LandSlot>();
+            }
+            else
+            {
+                CardDisplay hitCard = hit.collider.GetComponentInParent<CardDisplay>();
+                if (hitCard != null && hitCard.isPlayedOnField)
+                {
+                    hoveredLandSlot = hitCard.currentSlot;
+                }
+            }
         }
 
         List<LandSlot> playerSlots = turnManager.GetSlotsForSide(true);
-        if (playerSlots == null) return;
+        List<LandSlot> botSlots = turnManager.GetSlotsForSide(false);
 
-        bool showSlots = selectedCard != null && turnManager.turn && playerHandManager != null
-                         && playerHandManager.currentMana >= selectedCard.currentMana;
+        bool canCast = selectedCard != null && selectedCard.cardData != null
+                       && turnManager.turn && playerHandManager != null
+                       && playerHandManager.currentMana >= selectedCard.currentMana;
 
-        foreach (LandSlot slot in playerSlots)
+        CardType selectedType = canCast ? selectedCard.cardData.cardType : CardType.Creature;
+
+
+        if (playerSlots != null)
         {
-            if (slot == null) continue;
-            if (!showSlots || !slot.IsEmpty()) slot.SetHighlightState(0);
-            else if (slot == hoveredLandSlot) slot.SetHighlightState(2);
-            else slot.SetHighlightState(1);
+            foreach (LandSlot slot in playerSlots)
+            {
+                if (slot == null) continue;
+
+                bool isValidTarget = false;
+                if (canCast)
+                {
+                    if (selectedType == CardType.Spell) isValidTarget = true;
+                    else if (selectedType == CardType.Building) isValidTarget = slot.IsBuildingSlotEmpty();
+                    else isValidTarget = slot.IsEmpty(); 
+                }
+
+                if (!isValidTarget) slot.SetHighlightState(0);
+                else if (slot == hoveredLandSlot) slot.SetHighlightState(2);
+                else slot.SetHighlightState(1);
+            }
+        }
+        if (botSlots != null)
+        {
+            foreach (LandSlot slot in botSlots)
+            {
+                if (slot == null) continue;
+
+                bool isValidTarget = canCast && selectedType == CardType.Spell;
+
+                if (!isValidTarget) slot.SetHighlightState(0);
+                else if (slot == hoveredLandSlot) slot.SetHighlightState(2);
+                else slot.SetHighlightState(1);
+            }
         }
     }
+
 
     private void HandleHover(bool hasHit, RaycastHit hit)
     {
