@@ -6,11 +6,22 @@ using UnityEngine;
 using UnityEngine.UI;
 using static CardData;
 
+/// <summary>
+/// Координирует карточную партию: хранит ссылки на колоды, руки и слоты поля,
+/// управляет ходами, боевой фазой, добором карт, пересчётом аур, интерфейсом
+/// партии и завершением игры.
+/// </summary>
+/// <remarks>
+/// Компонент размещается на сцене, зависимости назначаются в инспекторе.
+/// Вызывается из InputManager, EndTurnButton, ChairInteraction и способностей карт.
+/// </remarks>
 public class TurnManager : MonoBehaviour
 {
     [SerializeField] private DeckManager playerDeck;
+    /// <summary>Менеджер руки игрока: добор карт, мана, очистка руки и отображение карт.</summary>
     public HandManager playerHandManager;
     [SerializeField] private DeckManager botDeck;
+    /// <summary>Менеджер руки бота: добор карт, мана, очистка руки и отображение карт.</summary>
     public HandManager botHandManager;
 
     [Header("Слоты существ")]
@@ -46,6 +57,7 @@ public class TurnManager : MonoBehaviour
     private static readonly Color32 botTurnColor =
         new Color32(116, 58, 71, 255);
 
+    /// <summary>Текст на экране окончания игры с результатом «ПОБЕДА!» или «ПОРАЖЕНИЕ».</summary>
     [Header("Экран окончания игры")]
     public TMP_Text gameOverText;
 
@@ -58,7 +70,9 @@ public class TurnManager : MonoBehaviour
     [Header("Управление")]
     [SerializeField] private CameraControll cameraControll;
 
+    /// <summary>Объект прицела, который скрывается на время боя и экрана результата.</summary>
     public GameObject crosshair;
+    /// <summary>Корневой объект игрового интерфейса партии.</summary>
     public GameObject inGameUI;
 
     [Header("Подсказка перед игрой")]
@@ -66,6 +80,7 @@ public class TurnManager : MonoBehaviour
 
     [Header("Объекты на столе")]
     [SerializeField] private GameObject gameThings;
+    /// <summary>Кнопка завершения хода; включается на время партии.</summary>
     public GameObject endTurnButton;
 
     [SerializeField] private InputManager inputManager;
@@ -73,8 +88,11 @@ public class TurnManager : MonoBehaviour
     private List<CardData> playerHand = new List<CardData>();
     private List<CardData> botHand = new List<CardData>();
 
+    /// <summary>Текущая сторона хода: true — ход игрока, false — ход бота.</summary>
     public bool turn;
+    /// <summary>Признак того, что партия запущена и ещё не завершена.</summary>
     public bool isGameStarted = false;
+    /// <summary>Признак паузы партии; выставляется при вставании из-за стола.</summary>
     public bool isGamePaused = false;
 
     private bool isBattling = false;
@@ -91,6 +109,14 @@ public class TurnManager : MonoBehaviour
             sitHint.SetActive(true);
     }
 
+    /// <summary>
+    /// Сбрасывает поле, руки, колоды и здоровье сторон, выбирает первого ходящего,
+    /// выдаёт стартовые карты и показывает игровой интерфейс.
+    /// </summary>
+    /// <remarks>
+    /// Если партия уже запущена (<see cref="isGameStarted"/> равен true), метод ничего не делает.
+    /// Требует назначенных в инспекторе менеджеров рук, колод и UI-элементов партии.
+    /// </remarks>
     public void StartGame()
     {
         if (isGameStarted) return;
@@ -169,6 +195,14 @@ public class TurnManager : MonoBehaviour
         UpdateInGameUI();
     }
 
+    /// <summary>
+    /// Передаёт ход другой стороне, восстанавливает ману и добирает карту;
+    /// при переходе хода боту запускает корутину его действий.
+    /// </summary>
+    /// <remarks>
+    /// Вне запущенной партии ничего не делает. Боевая фаза должна быть завершена
+    /// до вызова; метод не проверяет <see cref="isGamePaused"/> и флаг боя.
+    /// </remarks>
     public void EndTurn()
     {
         if (!isGameStarted) return;
@@ -208,6 +242,13 @@ public class TurnManager : MonoBehaviour
         UpdateInGameUI();
     }
 
+    /// <summary>
+    /// Запускает корутину боевой фазы для текущей стороны хода.
+    /// </summary>
+    /// <remarks>
+    /// Ничего не делает, если бой уже идёт или партия не запущена. Метод не проверяет
+    /// <see cref="turn"/>; ограничение на запуск только в ход игрока задаёт вызывающий код.
+    /// </remarks>
     public void StartBattlePhase()
     {
         if (isBattling || !isGameStarted)
@@ -529,6 +570,15 @@ public class TurnManager : MonoBehaviour
             StartBattlePhase();
     }
 
+    /// <summary>
+    /// Освобождает слот, в котором находится указанная карта: ищет её сначала на поле бота,
+    /// затем на поле игрока и обнуляет первую найденную ссылку <see cref="LandSlot.currentCardOnSlot"/>.
+    /// </summary>
+    /// <param name="deadCard">Карта, которую нужно убрать из слота; может быть null.</param>
+    /// <remarks>
+    /// Не уничтожает объект карты и не очищает <see cref="CardDisplay.currentSlot"/>.
+    /// Если совпадение не найдено, ничего не делает.
+    /// </remarks>
     public void ClearSlotForCard(CardDisplay deadCard)
     {
         foreach (LandSlot slot in botCreatureSlots)
@@ -568,6 +618,13 @@ public class TurnManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Обновляет тексты и полосы здоровья, ману, подпись хода и цвет фона хода.
+    /// </summary>
+    /// <remarks>
+    /// Вне запущенной партии ничего не делает. Каждый элемент UI проверяется на null,
+    /// поэтому часть ссылок можно не назначать. Вызывается из LateUpdate и после действий.
+    /// </remarks>
     public void UpdateInGameUI()
     {
         if (!isGameStarted) return;
@@ -702,6 +759,15 @@ public class TurnManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Закрывает экран результата и возвращает игрока к столу, подготавливая сцену
+    /// к следующей партии: очищает поле и руки, сбрасывает флаги боя и паузы.
+    /// </summary>
+    /// <remarks>
+    /// Ничего не делает, если партия ещё запущена. Требует <c>cameraControll</c> и успешного
+    /// выхода из-за стола; при ошибке пишет предупреждение в лог. Здоровье и колоды
+    /// сбрасываются только в <see cref="StartGame"/>.
+    /// </remarks>
     public void ContinueGame()
     {
         if (isGameStarted)
@@ -747,6 +813,15 @@ public class TurnManager : MonoBehaviour
             sitHint.SetActive(true);
     }
 
+    /// <summary>
+    /// Добирает указанное число карт из колоды выбранной стороны и добавляет их в её руку.
+    /// </summary>
+    /// <param name="isPlayer">true — колода и рука игрока, false — бота.</param>
+    /// <param name="count">Число попыток добора; при отрицательном значении цикл не выполняется.</param>
+    /// <remarks>
+    /// Пустая колода возвращает null, и такая карта пропускается. Метод не возвращает число
+    /// фактически добранных карт и требует назначенных колоды и менеджера руки.
+    /// </remarks>
     public void DrawCardsForSide(bool isPlayer, int count)
     {
         for (int i = 0; i < count; i++)
@@ -776,6 +851,15 @@ public class TurnManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Возвращает список слотов существ выбранной стороны.
+    /// </summary>
+    /// <param name="isPlayer">true — слоты игрока, false — слоты бота.</param>
+    /// <returns>Внутренний список <see cref="List{LandSlot}"/>, а не его копия.</returns>
+    /// <remarks>
+    /// Изменение возвращённой коллекции меняет состояние <see cref="TurnManager"/>.
+    /// Вызывающий код должен только читать список.
+    /// </remarks>
     public List<LandSlot> GetSlotsForSide(bool isPlayer)
     {
         return isPlayer
@@ -783,6 +867,16 @@ public class TurnManager : MonoBehaviour
             : botCreatureSlots;
     }
 
+    /// <summary>
+    /// Пересчитывает текущую атаку всех карт на поле: сбрасывает её к базовой,
+    /// применяет ауры всех способностей и обновляет визуальное отображение карт.
+    /// </summary>
+    /// <remarks>
+    /// Обходит слоты обеих сторон; способность <see cref="CardAbility.ApplyAura"/>
+    /// вызывается для каждой карты с ненулевым списком способностей. Метод не вызывает
+    /// <see cref="CardAbility.RemoveAura"/> и требует корректных <see cref="CardDisplay.cardData"/>
+    /// и ссылок на UI-тексты карт. Вызывается при размещении и гибели карт.
+    /// </remarks>
     public void RecalculateAuras()
     {
         List<LandSlot> allSlots = new List<LandSlot>();

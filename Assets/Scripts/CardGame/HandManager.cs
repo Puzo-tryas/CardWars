@@ -1,6 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Управляет рукой одной стороны: создаёт объекты карт по префабу, хранит их список,
+/// анимирует расположение карт и ведёт запас маны.
+/// </summary>
+/// <remarks>
+/// На сцене используются отдельные экземпляры для игрока и бота. Вызывается из
+/// <see cref="TurnManager"/>, <see cref="InputManager"/>, <see cref="ChairInteraction"/>
+/// и способностей карт через <see cref="TurnManager"/>.
+/// </remarks>
 public class HandManager : MonoBehaviour
 {
     [Header("Настройки руки")]
@@ -30,6 +39,7 @@ public class HandManager : MonoBehaviour
     private Dictionary<GameObject, CardMoveData> movingCards = new Dictionary<GameObject, CardMoveData>();
 
     [SerializeField] private int maxMana = 2;
+    /// <summary>Текущий запас маны стороны; изменяется методами <see cref="SpendMana"/> и <see cref="RefreshMana"/>.</summary>
     public int currentMana;
 
     private void Update()
@@ -82,11 +92,30 @@ public class HandManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Возвращает список объектов карт, которые сейчас находятся в руке.
+    /// </summary>
+    /// <returns>Внутренний список <see cref="List{GameObject}"/>, а не его копия.</returns>
+    /// <remarks>
+    /// Изменение возвращённого списка напрямую обходит анимацию и служебные словари
+    /// менеджера. Для изменения состава руки используйте <see cref="AddCardToHand"/>,
+    /// <see cref="RemoveCardFromHand"/> и <see cref="ClearHand"/>.
+    /// </remarks>
     public List<GameObject> GetCardsInHand()
     {
         return cardsInHand;
     }
 
+    /// <summary>
+    /// Создаёт экземпляр карты по префабу, применяет к нему данные <see cref="CardData"/>,
+    /// добавляет карту в руку и запускает перерасчёт её позиции.
+    /// </summary>
+    /// <param name="data">Данные создаваемой карты; должны быть не null.</param>
+    /// <remarks>
+    /// Требует назначенных <c>cardPrefab</c> и <c>handCenterPoint</c>; при отсутствии
+    /// <c>deckPoint</c> карта появляется в центре руки. Ошибки назначения ссылок
+    /// проявляются как исключения Unity при обращении к отсутствующим объектам.
+    /// </remarks>
     public void AddCardToHand(CardData data)
     {
         Vector3 spawnPos = deckPoint != null ? deckPoint.position : handCenterPoint.position;
@@ -107,6 +136,14 @@ public class HandManager : MonoBehaviour
         UpdateCardPositions();
     }
 
+    /// <summary>
+    /// Пересчитывает целевые позиции и повороты карт в руке и запускает их анимацию.
+    /// </summary>
+    /// <remarks>
+    /// При пустой руке ничего не делает. Карты, находящиеся дальше 0.8 единицы
+    /// от целевой позиции, перемещаются по дуге. Фактическое перемещение выполняет
+    /// <c>Update</c> в течение <c>drawDuration</c> секунд.
+    /// </remarks>
     public void UpdateCardPositions()
     {
         if (cardsInHand.Count == 0) return;
@@ -139,6 +176,14 @@ public class HandManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Удаляет объект карты из списка руки и из активных анимаций, не уничтожая сам объект.
+    /// </summary>
+    /// <param name="card">Объект карты; при null или отсутствии в руке вызов игнорируется.</param>
+    /// <remarks>
+    /// После удаления пересчитывает позиции оставшихся карт. Уничтожение объекта —
+    /// обязанность вызывающей стороны (например, <see cref="InputManager"/>).
+    /// </remarks>
     public void RemoveCardFromHand(GameObject card)
     {
         if (card == null) return;
@@ -151,6 +196,10 @@ public class HandManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Уничтожает все объекты карт в руке и очищает список карт и активных анимаций.
+    /// </summary>
+    /// <remarks>Вызывается при сбросе партии в <see cref="TurnManager.StartGame"/> и <see cref="TurnManager.ContinueGame"/>.</remarks>
     public void ClearHand()
     {
         foreach (GameObject card in cardsInHand)
@@ -164,6 +213,15 @@ public class HandManager : MonoBehaviour
         movingCards.Clear();
     }
 
+    /// <summary>
+    /// Проверяет достаточность маны и списывает указанное количество при успехе.
+    /// </summary>
+    /// <param name="amount">Стоимость действия; отрицательное значение кодом не запрещено.</param>
+    /// <returns>true, если мана списана; false, если <see cref="currentMana"/> меньше amount.</returns>
+    /// <remarks>
+    /// При false состояние маны не меняется. Отрицательное значение увеличит запас маны,
+    /// поэтому вызывающая сторона должна передавать неотрицательную стоимость.
+    /// </remarks>
     public bool SpendMana(int amount)
     {
         if (currentMana >= amount)
@@ -174,11 +232,19 @@ public class HandManager : MonoBehaviour
         return false;
     }
 
+    /// <summary>
+    /// Восстанавливает текущую ману до значения <c>maxMana</c>.
+    /// </summary>
+    /// <remarks>Вызывается в начале хода стороны.</remarks>
     public void RefreshMana()
     {
         currentMana = maxMana;
     }
 
+    /// <summary>
+    /// Деактивирует объект центра руки, скрывая все карты на столе-руке.
+    /// </summary>
+    /// <remarks>Если <c>handCenterPoint</c> не назначен, ничего не делает.</remarks>
     public void HideHand()
     {
         if (handCenterPoint != null)
@@ -187,6 +253,10 @@ public class HandManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Активирует объект центра руки и пересчитывает позиции карт.
+    /// </summary>
+    /// <remarks>Если <c>handCenterPoint</c> не назначен, ничего не делает.</remarks>
     public void ShowHand()
     {
         if (handCenterPoint != null)
