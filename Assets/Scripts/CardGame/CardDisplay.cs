@@ -17,6 +17,8 @@ public class CardDisplay : MonoBehaviour
     public TMP_Text attackText;
     public TMP_Text healthText;
     public TMP_Text nameText;
+    public TMP_Text typeText;
+    public TMP_Text descriptionText;
 
     [Header("Текущие характеристики на столе (динамические)")]
     public int currentMana;
@@ -72,6 +74,31 @@ public class CardDisplay : MonoBehaviour
 
         baseHP = cardData.health;
         currentHealth = baseHP;
+
+        nameText.text = cardData.cardName;
+
+        if (cardData.cardType == CardData.CardType.Building)
+        {
+            typeText.text = "Строение";
+        }
+        if (cardData.cardType == CardData.CardType.Spell)
+        {
+            typeText.text = "Заклинание";
+        }
+        if (cardData.cardType == CardData.CardType.Creature)
+        {
+            typeText.text = "Существо";
+        }
+
+        descriptionText.text = "";
+        foreach (CardAbility ability in cardData.abilities)
+        {
+            if (ability != null && !string.IsNullOrEmpty(ability.description))
+            {
+                descriptionText.text += ability.description + "\n";
+            }
+        }
+
 
         if (cardData.cardArt != null && cardArtImage != null)
         {

@@ -1,9 +1,11 @@
 using System;
 using UnityEngine;
 using TMPro;
+using TMPro.Examples;
 
 public class ChairController : MonoBehaviour
 {
+    [SerializeField] private CameraControll cam;
     public enum ChairState
     {
         Normal,
@@ -43,7 +45,7 @@ public class ChairController : MonoBehaviour
             case ChairState.Normal:
                 currentQte = 0;
 
-                if (Input.GetKey(KeyCode.S))
+                if (Input.GetKey(KeyCode.S) && (cam == null || cam.isTopDownView == false))
                 {
                     currentAngle += tiltSpeed * Time.deltaTime;
                 }
