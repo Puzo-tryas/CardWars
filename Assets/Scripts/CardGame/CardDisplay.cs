@@ -3,48 +3,28 @@ using TMPro;
 using UnityEngine;
 using static CardData;
 
-/// <summary>
-/// Компонент экземпляра карты: хранит ссылку на данные, текущие характеристики,
-/// состояние на поле, обновляет UI карты и обрабатывает урон, гибель и анимации.
-/// </summary>
-/// <remarks>
-/// Используется подсистемами руки, ввода, боя, способностей и слота поля.
-/// Ссылки на UI-тексты и изображение назначаются в префабе карты.
-/// </remarks>
 public class CardDisplay : MonoBehaviour
 {
-    /// <summary>Данные карты (имя, тип, стоимость, базовые характеристики, способности).</summary>
     public CardData cardData;
-    /// <summary>Признак принадлежности карты игроку; используется для выбора стороны в способностях.</summary>
     public bool isPlayerCard = true;
-    /// <summary>Признак того, что карта уже выложена на поле и участвует в бою.</summary>
     public bool isPlayedOnField = false;
-    /// <summary>Базовая атака, к которой возвращается карта при пересчёте аур.</summary>
     public int baseAttack;
-    /// <summary>Базовое здоровье, полученное из данных карты.</summary>
     public int baseHP;
-    /// <summary>Слот поля, в котором находится карта; заполняется при выкладывании.</summary>
     public LandSlot currentSlot;
 
-    /// <summary>Текст стоимости карты в UI.</summary>
     [Header("Ссылки на UI")]
     public TMP_Text manaText;
-    /// <summary>Текст текущей атаки карты в UI.</summary>
     public TMP_Text attackText;
-    /// <summary>Текст текущего здоровья карты в UI.</summary>
     public TMP_Text healthText;
-    /// <summary>Текст имени карты в UI.</summary>
     public TMP_Text nameText;
+    public TMP_Text typeText;
+    public TMP_Text descriptionText;
 
-    /// <summary>Текущая стоимость карты; при создании равна <see cref="CardData.manaCost"/>.</summary>
     [Header("Текущие характеристики на столе (динамические)")]
     public int currentMana;
-    /// <summary>Текущая атака карты с учётом аур и изменений во время боя.</summary>
     public int currentAttack;
-    /// <summary>Текущее здоровье карты; уменьшается уроном и определяет гибель при значении 0 или ниже.</summary>
     public int currentHealth;
 
-    /// <summary>Изображение карты в UI; при наличии заменяется спрайтом из <see cref="CardData.cardArt"/>.</summary>
     [Header("Ссылка на картинку всей карты")]
     public UnityEngine.UI.Image cardArtImage;
 
@@ -82,15 +62,6 @@ public class CardDisplay : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Применяет данные карты: задаёт имя, стоимость, базовые и текущие характеристики,
-    /// изображение и обновляет визуальное отображение.
-    /// </summary>
-    /// <param name="newData">Данные карты; должен быть не null.</param>
-    /// <remarks>
-    /// Требует назначенных <c>nameText</c>, <c>manaText</c>, <c>attackText</c> и <c>healthText</c>.
-    /// Изображение обновляется только при ненулевых <c>cardArt</c> и <c>cardArtImage</c>.
-    /// </remarks>
     public void ApplyCardData(CardData newData)
     {
         cardData = newData;
@@ -104,6 +75,31 @@ public class CardDisplay : MonoBehaviour
         baseHP = cardData.health;
         currentHealth = baseHP;
 
+        nameText.text = cardData.cardName;
+
+        if (cardData.cardType == CardData.CardType.Building)
+        {
+            typeText.text = "Строение";
+        }
+        if (cardData.cardType == CardData.CardType.Spell)
+        {
+            typeText.text = "Заклинание";
+        }
+        if (cardData.cardType == CardData.CardType.Creature)
+        {
+            typeText.text = "Существо";
+        }
+
+        descriptionText.text = "";
+        foreach (CardAbility ability in cardData.abilities)
+        {
+            if (ability != null && !string.IsNullOrEmpty(ability.description))
+            {
+                descriptionText.text += ability.description + "\n";
+            }
+        }
+
+
         if (cardData.cardArt != null && cardArtImage != null)
         {
             cardArtImage.sprite = cardData.cardArt;
@@ -112,16 +108,6 @@ public class CardDisplay : MonoBehaviour
         RefreshVisuals();
     }
 
-    /// <summary>
-    /// Уменьшает текущее здоровье карты на величину урона, обновляет UI и при нулевом
-    /// или отрицательном здоровье запускает гибель карты.
-    /// </summary>
-    /// <param name="damage">Величина урона; отрицательное значение увеличит здоровье.</param>
-    /// <remarks>
-    /// Если карта уже умирает, вызов игнорируется. При выживании запускается анимация
-    /// вспышки и встряски. После смертельного урона объект карты будет уничтожен
-    /// корутиной гибели, поэтому вызывающий код не должен продолжать с ним работать.
-    /// </remarks>
     public void TakeDamage(int damage)
     {
         if (isDying) return;
@@ -140,15 +126,6 @@ public class CardDisplay : MonoBehaviour
         StartCoroutine(AnimateDamageRoutine());
     }
 
-    /// <summary>
-    /// Обрабатывает гибель карты: освобождает её слот, вызывает способности смерти
-    /// и удаления аур, пересчитывает ауры и запускает анимацию уничтожения объекта.
-    /// </summary>
-    /// <remarks>
-    /// Повторный вызов во время анимации ничего не делает. Ищет <see cref="TurnManager"/>
-    /// в сцене; при его отсутствии слот и ауры не пересчитываются. Уничтожение объекта
-    /// отложено на <c>deathShrinkDuration</c> секунд.
-    /// </remarks>
     public void Die()
     {
         if (isDying) return;
@@ -246,14 +223,6 @@ public class CardDisplay : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Обновляет тексты маны, атаки и здоровья и подсвечивает изменённые характеристики.
-    /// </summary>
-    /// <remarks>
-    /// Требует ненулевых <see cref="cardData"/>, <c>manaText</c>, <c>attackText</c> и <c>healthText</c>.
-    /// Для заклинаний и построек тексты атаки и здоровья скрываются. Здоровье ниже
-    /// базового отображается красным, выше — зелёным; повышенная атака — зелёным.
-    /// </remarks>
     public void RefreshVisuals()
     {
         bool isCreature = cardData.cardType == CardType.Creature;
@@ -291,14 +260,6 @@ public class CardDisplay : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Подсвечивает стоимость карты в руке в зависимости от доступности розыгрыша.
-    /// </summary>
-    /// <param name="canPlay">true — карту можно разыграть по мане и ходу; false — нельзя.</param>
-    /// <remarks>
-    /// Для карты на поле цвет стоимости сбрасывается в белый. При отсутствии <c>manaText</c>
-    /// метод ничего не делает; сам факт возможности розыгрыша не проверяется.
-    /// </remarks>
     public void UpdatePlayableHighlight(bool canPlay)
     {
         if (manaText == null) return;

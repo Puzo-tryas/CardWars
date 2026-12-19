@@ -3,6 +3,7 @@ using UnityEngine;
 public class LandSlot : MonoBehaviour
 {
     public CardDisplay currentCardOnSlot;
+    public CardDisplay currentBuildingOnSlot;
 
     [Header("Настройки подсветки слота")]
     [SerializeField] private Color availableGlowColor = new Color(0.15f, 0.55f, 0.2f, 1f); // Мягкий зелёный
@@ -15,7 +16,6 @@ public class LandSlot : MonoBehaviour
 
     private void Awake()
     {
-        // Ищем Renderer либо на самом слоте, либо на родительской плитке земли
         slotRenderer = GetComponent<Renderer>();
         if (slotRenderer == null && transform.parent != null)
         {
@@ -38,12 +38,17 @@ public class LandSlot : MonoBehaviour
         return currentCardOnSlot == null;
     }
 
-    // 0 = выкл, 1 = слот свободен (мягкая подсветка), 2 = прицел наведён на этот слот (яркая подсветка)
+    public bool IsBuildingSlotEmpty()
+    {
+        return currentBuildingOnSlot == null;
+    }
+
+
     public void SetHighlightState(int state)
     {
         if (slotMaterial == null || !slotMaterial.HasProperty("_EmissionColor")) return;
 
-        if (state == 0 || !IsEmpty())
+        if (state == 0)
         {
             slotMaterial.SetColor("_EmissionColor", originalEmissionColor);
             if (!hadEmissionEnabled)

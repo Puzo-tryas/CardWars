@@ -72,7 +72,7 @@ public class InputManager : MonoBehaviour
                     return;
                 }
 
-                // Если в руках выбрано заклинание и кликнули по любому слоту (своему или вражескому) или столу
+                // Если в руках выбрано заклинание и кликнули по любому слоту (своему или вражескому)
                 if (selectedCard != null && selectedCard.cardData != null && selectedCard.cardData.cardType == CardType.Spell)
                 {
                     if (hit.collider.CompareTag("PlayerLandSlot") || hit.collider.CompareTag("BotLandSlot"))
@@ -89,10 +89,15 @@ public class InputManager : MonoBehaviour
                     if (creatureSlotTransform != null)
                     {
                         LandSlot slot = creatureSlotTransform.GetComponent<LandSlot>();
-                        if (selectedCard != null && slot != null && slot.IsEmpty())
-                        {
-                            PlayCard(selectedCard, creatureSlotTransform);
-                            return;
+                        if(selectedCard != null && slot != null)
+                    {
+                            bool isBuilding = selectedCard.cardData != null && selectedCard.cardData.cardType == CardType.Building;
+
+                            if ((isBuilding && slot.IsBuildingSlotEmpty()) || (!isBuilding && slot.IsEmpty()))
+                            {
+                                PlayCard(selectedCard, creatureSlotTransform);
+                                return;
+                            }
                         }
                     }
                     return;
@@ -118,15 +123,28 @@ public class InputManager : MonoBehaviour
             if (card != null && card.isPlayedOnField && card.cardData != null)
             {
                 tooltipPanel.SetActive(true);
-                tooltipText.text = $"<b>{card.cardData.cardName}</b>\n" +
-                                   $"<color=#FF6B6B>Атака: {card.currentAttack}</color>  |  " +
-                                   $"<color=#6BCB77>HP: {card.currentHealth}</color>";
+
+                // Если это строение (Building) — не показываем атаку и HP, выводим описание
+                if (card.cardData.cardType == CardType.Building)
+                {
+                    string desc = card.descriptionText != null ? card.descriptionText.text.Trim() : "";
+                    tooltipText.text = string.IsNullOrEmpty(desc)
+                        ? $"<b>{card.cardData.cardName}</b>\n<color=#FFD166>Строение</color>"
+                        : $"<b>{card.cardData.cardName}</b>\n<color=#E0E0E0>{desc}</color>";
+                }
+                else
+                {
+                    tooltipText.text = $"<b>{card.cardData.cardName}</b>\n" +
+                                       $"<color=#FF6B6B>Атака: {card.currentAttack}</color>  |  " +
+                                       $"<color=#6BCB77>HP: {card.currentHealth}</color>";
+                }
                 return;
             }
         }
 
         tooltipPanel.SetActive(false);
     }
+
 
     private void HandleInspection(bool hasHit, RaycastHit hit)
     {
@@ -198,26 +216,68 @@ public class InputManager : MonoBehaviour
         if (turnManager == null) return;
         hoveredLandSlot = null;
 
-        if (hasHit && hit.collider.CompareTag("PlayerLandSlot"))
+        // Определяем, на какой слот сейчас смотрит игрок (включая слоты бота, если в руке заклинание, или если прицел попал в карту на слоте)
+        if (hasHit)
         {
-            Transform creatureSlot = hit.collider.transform.Find("Creature_Slot");
-            if (creatureSlot != null) hoveredLandSlot = creatureSlot.GetComponent<LandSlot>();
+            if (hit.collider.CompareTag("PlayerLandSlot") || hit.collider.CompareTag("BotLandSlot"))
+            {
+                Transform creatureSlot = hit.collider.transform.Find("Creature_Slot");
+                if (creatureSlot != null) hoveredLandSlot = creatureSlot.GetComponent<LandSlot>();
+            }
+            else
+            {
+                CardDisplay hitCard = hit.collider.GetComponentInParent<CardDisplay>();
+                if (hitCard != null && hitCard.isPlayedOnField)
+                {
+                    hoveredLandSlot = hitCard.currentSlot;
+                }
+            }
         }
 
         List<LandSlot> playerSlots = turnManager.GetSlotsForSide(true);
-        if (playerSlots == null) return;
+        List<LandSlot> botSlots = turnManager.GetSlotsForSide(false);
 
-        bool showSlots = selectedCard != null && turnManager.turn && playerHandManager != null
-                         && playerHandManager.currentMana >= selectedCard.currentMana;
+        bool canCast = selectedCard != null && selectedCard.cardData != null
+                       && turnManager.turn && playerHandManager != null
+                       && playerHandManager.currentMana >= selectedCard.currentMana;
 
-        foreach (LandSlot slot in playerSlots)
+        CardType selectedType = canCast ? selectedCard.cardData.cardType : CardType.Creature;
+
+
+        if (playerSlots != null)
         {
-            if (slot == null) continue;
-            if (!showSlots || !slot.IsEmpty()) slot.SetHighlightState(0);
-            else if (slot == hoveredLandSlot) slot.SetHighlightState(2);
-            else slot.SetHighlightState(1);
+            foreach (LandSlot slot in playerSlots)
+            {
+                if (slot == null) continue;
+
+                bool isValidTarget = false;
+                if (canCast)
+                {
+                    if (selectedType == CardType.Spell) isValidTarget = true;
+                    else if (selectedType == CardType.Building) isValidTarget = slot.IsBuildingSlotEmpty();
+                    else isValidTarget = slot.IsEmpty(); 
+                }
+
+                if (!isValidTarget) slot.SetHighlightState(0);
+                else if (slot == hoveredLandSlot) slot.SetHighlightState(2);
+                else slot.SetHighlightState(1);
+            }
+        }
+        if (botSlots != null)
+        {
+            foreach (LandSlot slot in botSlots)
+            {
+                if (slot == null) continue;
+
+                bool isValidTarget = canCast && selectedType == CardType.Spell;
+
+                if (!isValidTarget) slot.SetHighlightState(0);
+                else if (slot == hoveredLandSlot) slot.SetHighlightState(2);
+                else slot.SetHighlightState(1);
+            }
         }
     }
+
 
     private void HandleHover(bool hasHit, RaycastHit hit)
     {
@@ -279,10 +339,27 @@ public class InputManager : MonoBehaviour
     {
         card.transform.SetParent(null);
         LandSlot slot = landTransform.GetComponent<LandSlot>();
+        bool isBuilding = card.cardData != null && card.cardData.cardType == CardType.Building;
+
+        Transform targetAnchor = landTransform;
 
         if (slot != null)
         {
-            slot.currentCardOnSlot = card;
+            if (isBuilding)
+            {
+                slot.currentBuildingOnSlot = card;
+
+                if (landTransform.parent != null)
+                {
+                    Transform buildingSlot = landTransform.parent.Find("Building_Slot");
+                    if (buildingSlot != null) targetAnchor = buildingSlot;
+                }
+            }
+            else
+            {
+                slot.currentCardOnSlot = card;
+            }
+
             turnManager.RecalculateAuras();
             card.isPlayedOnField = true;
             card.currentSlot = slot;
@@ -298,8 +375,8 @@ public class InputManager : MonoBehaviour
             }
         }
 
-        Quaternion targetRotation = landTransform.rotation * Quaternion.Euler(90f, 0f, 0f);
-        StartCoroutine(AnimateCardToSlot(card.transform, landTransform.position + Vector3.up * 0.015f, targetRotation));
+        Quaternion targetRotation = targetAnchor.rotation * Quaternion.Euler(90f, 0f, 0f);
+        StartCoroutine(AnimateCardToSlot(card.transform, targetAnchor.position + Vector3.up * 0.015f, targetRotation));
     }
     public void CastSpell(CardDisplay spellCard)
     {
