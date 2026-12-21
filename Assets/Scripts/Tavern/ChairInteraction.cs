@@ -10,6 +10,11 @@ public class ChairInteraction : MonoBehaviour
 
     public void SitDown(Transform playerTransform, PlayerController movementScript)
     {
+        if (MusicManager.Instance != null)
+        {
+            MusicManager.Instance.PlayBattleMusic();
+        }
+
         if (isOccupied) return;
         isOccupied = true;
 
@@ -48,7 +53,12 @@ public class ChairInteraction : MonoBehaviour
         movementScript.isSitting = false;
         isOccupied = false;
 
-        if(turnManager != null)
+        if (MusicManager.Instance != null)
+        {
+            MusicManager.Instance.PlayTavernMusic();
+        }
+
+        if (turnManager != null)
         {
             turnManager.isGamePaused = true;
             turnManager.gameOverText.gameObject.SetActive(false);
