@@ -620,10 +620,19 @@ public class TurnManager : MonoBehaviour
 
         foreach (LandSlot slot in allSlots)
         {
-            if (slot != null && !slot.IsEmpty())
+            if (slot != null)
             {
-                Destroy(slot.currentCardOnSlot.gameObject);
-                slot.currentCardOnSlot = null;
+                if (!slot.IsEmpty())
+                {
+                    Destroy(slot.currentCardOnSlot.gameObject);
+                    slot.currentCardOnSlot = null;
+                }
+                
+                if (!slot.IsBuildingSlotEmpty())
+                {
+                    Destroy(slot.currentBuildingOnSlot.gameObject);
+                    slot.currentBuildingOnSlot = null;
+                }
             }
         }
     }
