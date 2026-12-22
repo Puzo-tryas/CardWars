@@ -747,6 +747,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3d323fced241bbd42a16ea4a014db1c0, type: 2}
   - {fileID: 11400000, guid: 4f93ec3f8d1a70e408e6f0c6fdb96f45, type: 2}
   - {fileID: 11400000, guid: 4f93ec3f8d1a70e408e6f0c6fdb96f45, type: 2}
+  - {fileID: 11400000, guid: ac530c7dc0da29c4ead7cac889b987e0, type: 2}
+  - {fileID: 11400000, guid: ac530c7dc0da29c4ead7cac889b987e0, type: 2}
+  - {fileID: 11400000, guid: 99e39b3cfce12264b8bbdf7d1f05fd6f, type: 2}
+  - {fileID: 11400000, guid: 99e39b3cfce12264b8bbdf7d1f05fd6f, type: 2}
+  - {fileID: 11400000, guid: 25cef404242ccb4428104da49dd03233, type: 2}
+  - {fileID: 11400000, guid: 25cef404242ccb4428104da49dd03233, type: 2}
   - {fileID: 11400000, guid: 70e8b893234664745868b3a120f196ba, type: 2}
   - {fileID: 11400000, guid: 70e8b893234664745868b3a120f196ba, type: 2}
 --- !u!1 &295642660
@@ -3987,10 +3993,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 32491f875d9f29b4fb97d8a663e8b931, type: 2}
   - {fileID: 11400000, guid: 32491f875d9f29b4fb97d8a663e8b931, type: 2}
   - {fileID: 11400000, guid: d710c7c9e6aed07419914929d1d1fc5e, type: 2}
+  - {fileID: 11400000, guid: d710c7c9e6aed07419914929d1d1fc5e, type: 2}
   - {fileID: 11400000, guid: 30465a4a5bd401f4cab87f7cb3acdd1f, type: 2}
   - {fileID: 11400000, guid: 30465a4a5bd401f4cab87f7cb3acdd1f, type: 2}
   - {fileID: 11400000, guid: 69f847a4afd6f8a4abc1d28d4b325690, type: 2}
   - {fileID: 11400000, guid: 69f847a4afd6f8a4abc1d28d4b325690, type: 2}
+  - {fileID: 11400000, guid: 526e05011c796184cb8309d231630c9f, type: 2}
+  - {fileID: 11400000, guid: 526e05011c796184cb8309d231630c9f, type: 2}
+  - {fileID: 11400000, guid: 85c5e9dfe4fe9c0469d9094a4b89e7e3, type: 2}
+  - {fileID: 11400000, guid: 85c5e9dfe4fe9c0469d9094a4b89e7e3, type: 2}
   - {fileID: 11400000, guid: 6778acad2c1bcca4f9fa6ef5ea46578d, type: 2}
   - {fileID: 11400000, guid: 6778acad2c1bcca4f9fa6ef5ea46578d, type: 2}
 --- !u!1 &1190859435
@@ -6533,7 +6544,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2043756529
 Transform:
   m_ObjectHideFlags: 0
@@ -6866,10 +6877,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4893362889188845278, guid: 48bbf1ba7bb682248a71cad44ba9ca94, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 48bbf1ba7bb682248a71cad44ba9ca94, type: 3}
 --- !u!114 &3184927039469948940 stripped
 MonoBehaviour:
