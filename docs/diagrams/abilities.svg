@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="950" viewBox="0 0 1360 950" font-family="DejaVu Sans, Arial, sans-serif">
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#35465b" stroke-width="1.2"/>
+    </marker>
+    <marker id="inherit" markerWidth="14" markerHeight="14" refX="14" refY="7"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L14,7 L0,14 Z" fill="white" stroke="#35465b" stroke-width="1.2"/>
+    </marker>
+    <marker id="diamond" markerWidth="14" markerHeight="14" refX="7" refY="7"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,7 L7,0 L14,7 L7,14 Z" fill="#35465b" stroke="#35465b" stroke-width="1"/>
+    </marker>
+    <marker id="hollowdiamond" markerWidth="14" markerHeight="14" refX="7" refY="7"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,7 L7,0 L14,7 L7,14 Z" fill="white" stroke="#35465b" stroke-width="1.2"/>
+    </marker>
+  </defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="680.0" y="30" text-anchor="middle" font-size="20" fill="#182a3d">Способности карт</text>
+<path d="M40,870 H928 L940,882 V924 H40 Z" fill="#fff8e1" stroke="#b58900" stroke-width="1"/>
+<path d="M928,870 V882 H940" fill="none" stroke="#b58900" stroke-width="1"/>
+<text x="48" y="890" font-size="11.5" fill="#2b2b2b">CardAbility — абстрактный ScriptableObject; наследники переопределяют нужные хуки.</text>
+<text x="48" y="906" font-size="11.5" fill="#2b2b2b">CardData хранит список способностей, поэтому одна способность может быть общей для карт.</text>
+<path d="M 370,130 L 470,130" fill="none" stroke="#35465b" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 185.0,380 L 185.0,300 L 561.25,300 L 561.25,238" fill="none" stroke="#35465b" stroke-width="1.2" marker-end="url(#inherit)"/>
+<path d="M 515.0,380 L 515.0,300 L 643.75,300 L 643.75,238" fill="none" stroke="#35465b" stroke-width="1.2" marker-end="url(#inherit)"/>
+<path d="M 855.0,380 L 855.0,300 L 728.75,300 L 728.75,238" fill="none" stroke="#35465b" stroke-width="1.2" marker-end="url(#inherit)"/>
+<path d="M 1180.0,380 L 1180.0,300 L 810.0,300 L 810.0,238" fill="none" stroke="#35465b" stroke-width="1.2" marker-end="url(#inherit)"/>
+<path d="M 120,470 L 120,640 L 130,640 L 130,700" fill="none" stroke="#35465b" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M 420,486 L 420,660 L 360,660 L 360,700" fill="none" stroke="#35465b" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M 630,486 L 630,660 L 470,660 L 470,700" fill="none" stroke="#35465b" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M 760,470 L 760,650 L 800,650 L 800,700" fill="none" stroke="#35465b" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M 1140,470 L 1140,630 L 1160,630 L 1160,670 L 350,670 L 350,700" fill="none" stroke="#35465b" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M 1220,470 L 1220,680 L 1050,680 L 1050,700" fill="none" stroke="#35465b" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<rect x="40" y="70" width="330" height="90" rx="2" fill="#fbfbfd" stroke="#35465b" stroke-width="1.3"/>
+<text x="205.0" y="90" text-anchor="middle" font-size="14" font-weight="bold" fill="#182a3d">CardData</text>
+<line x1="40" y1="100" x2="370" y2="100" stroke="#35465b" stroke-width="1"/>
+<text x="48" y="117" font-size="11.5" fill="#1e2d3d">+ abilities: List&lt;CardAbility&gt;</text>
+<line x1="40" y1="124" x2="370" y2="124" stroke="#35465b" stroke-width="1"/>
+<text x="48" y="141" font-size="11.5" fill="#1e2d3d">—</text>
+<rect x="470" y="70" width="440" height="168" rx="2" fill="#f4f7fb" stroke="#35465b" stroke-width="1.3"/>
+<text x="690.0" y="85" text-anchor="middle" font-size="10" fill="#35465b">«abstract»</text>
+<text x="690.0" y="101" text-anchor="middle" font-size="14" font-weight="bold" fill="#182a3d" font-style="italic">CardAbility</text>
+<line x1="470" y1="114" x2="910" y2="114" stroke="#35465b" stroke-width="1"/>
+<text x="478" y="131" font-size="11.5" fill="#1e2d3d">+ description: string</text>
+<line x1="470" y1="138" x2="910" y2="138" stroke="#35465b" stroke-width="1"/>
+<text x="478" y="155" font-size="11.5" fill="#1e2d3d">+ CanBotPlay(sourceCard, turnManager): bool</text>
+<text x="478" y="171" font-size="11.5" fill="#1e2d3d">+ OnPlay(sourceCard, slot, turnManager): void</text>
+<text x="478" y="187" font-size="11.5" fill="#1e2d3d">+ OnDeath(sourceCard, slot, turnManager): void</text>
+<text x="478" y="203" font-size="11.5" fill="#1e2d3d">+ ApplyAura(sourceCard, slot, turnManager): void</text>
+<text x="478" y="219" font-size="11.5" fill="#1e2d3d">+ RemoveAura(sourceCard, slot, turnManager): void</text>
+<rect x="40" y="380" width="290" height="90" rx="2" fill="#f4f7fb" stroke="#35465b" stroke-width="1.3"/>
+<text x="185.0" y="400" text-anchor="middle" font-size="14" font-weight="bold" fill="#182a3d">DrawCardBattlecrie</text>
+<line x1="40" y1="410" x2="330" y2="410" stroke="#35465b" stroke-width="1"/>
+<text x="48" y="427" font-size="11.5" fill="#1e2d3d">+ cardsToDraw: int</text>
+<line x1="40" y1="434" x2="330" y2="434" stroke="#35465b" stroke-width="1"/>
+<text x="48" y="451" font-size="11.5" fill="#1e2d3d">+ OnPlay(...): void</text>
+<rect x="360" y="380" width="310" height="106" rx="2" fill="#f4f7fb" stroke="#35465b" stroke-width="1.3"/>
+<text x="515.0" y="400" text-anchor="middle" font-size="14" font-weight="bold" fill="#182a3d">DamageAllEnemiesOnPlay</text>
+<line x1="360" y1="410" x2="670" y2="410" stroke="#35465b" stroke-width="1"/>
+<text x="368" y="427" font-size="11.5" fill="#1e2d3d">+ damageAmount: int</text>
+<line x1="360" y1="434" x2="670" y2="434" stroke="#35465b" stroke-width="1"/>
+<text x="368" y="451" font-size="11.5" fill="#1e2d3d">+ OnPlay(...): void</text>
+<text x="368" y="467" font-size="11.5" fill="#1e2d3d">+ CanBotPlay(...): bool</text>
+<rect x="700" y="380" width="310" height="90" rx="2" fill="#f4f7fb" stroke="#35465b" stroke-width="1.3"/>
+<text x="855.0" y="400" text-anchor="middle" font-size="14" font-weight="bold" fill="#182a3d">DamageAllEnemiesOnDeath</text>
+<line x1="700" y1="410" x2="1010" y2="410" stroke="#35465b" stroke-width="1"/>
+<text x="708" y="427" font-size="11.5" fill="#1e2d3d">+ damageAmount: int</text>
+<line x1="700" y1="434" x2="1010" y2="434" stroke="#35465b" stroke-width="1"/>
+<text x="708" y="451" font-size="11.5" fill="#1e2d3d">+ OnDeath(...): void</text>
+<rect x="1040" y="380" width="280" height="90" rx="2" fill="#f4f7fb" stroke="#35465b" stroke-width="1.3"/>
+<text x="1180.0" y="400" text-anchor="middle" font-size="14" font-weight="bold" fill="#182a3d">AdjacentSelfAttackAura</text>
+<line x1="1040" y1="410" x2="1320" y2="410" stroke="#35465b" stroke-width="1"/>
+<text x="1048" y="427" font-size="11.5" fill="#1e2d3d">+ attackPerNeighbor: int</text>
+<line x1="1040" y1="434" x2="1320" y2="434" stroke="#35465b" stroke-width="1"/>
+<text x="1048" y="451" font-size="11.5" fill="#1e2d3d">+ ApplyAura(...): void</text>
+<rect x="40" y="700" width="310" height="106" rx="2" fill="#fbfbfd" stroke="#35465b" stroke-width="1.3"/>
+<text x="195.0" y="720" text-anchor="middle" font-size="14" font-weight="bold" fill="#182a3d">TurnManager</text>
+<line x1="40" y1="730" x2="350" y2="730" stroke="#35465b" stroke-width="1"/>
+<text x="48" y="747" font-size="11.5" fill="#1e2d3d">+ GetSlotsForSide(isPlayer)</text>
+<text x="48" y="763" font-size="11.5" fill="#1e2d3d">+ DrawCardsForSide(isPlayer, count)</text>
+<line x1="40" y1="770" x2="350" y2="770" stroke="#35465b" stroke-width="1"/>
+<text x="48" y="787" font-size="11.5" fill="#1e2d3d">—</text>
+<rect x="390" y="700" width="310" height="106" rx="2" fill="#fbfbfd" stroke="#35465b" stroke-width="1.3"/>
+<text x="545.0" y="720" text-anchor="middle" font-size="14" font-weight="bold" fill="#182a3d">CardDisplay</text>
+<line x1="390" y1="730" x2="700" y2="730" stroke="#35465b" stroke-width="1"/>
+<text x="398" y="747" font-size="11.5" fill="#1e2d3d">+ isPlayerCard: bool</text>
+<text x="398" y="763" font-size="11.5" fill="#1e2d3d">+ currentAttack: int</text>
+<line x1="390" y1="770" x2="700" y2="770" stroke="#35465b" stroke-width="1"/>
+<text x="398" y="787" font-size="11.5" fill="#1e2d3d">+ TakeDamage(damage): void</text>
+<rect x="740" y="700" width="310" height="90" rx="2" fill="#fbfbfd" stroke="#35465b" stroke-width="1.3"/>
+<text x="895.0" y="720" text-anchor="middle" font-size="14" font-weight="bold" fill="#182a3d">LandSlot</text>
+<line x1="740" y1="730" x2="1050" y2="730" stroke="#35465b" stroke-width="1"/>
+<text x="748" y="747" font-size="11.5" fill="#1e2d3d">+ currentCardOnSlot: CardDisplay</text>
+<line x1="740" y1="754" x2="1050" y2="754" stroke="#35465b" stroke-width="1"/>
+<text x="748" y="771" font-size="11.5" fill="#1e2d3d">+ IsEmpty(): bool</text>
+<rect x="375.0" y="118.0" width="90.0" height="16" rx="2" fill="white" fill-opacity="0.92"/>
+<text x="420.0" y="130.0" text-anchor="middle" font-size="11" fill="#182a3d">abilities 0..*</text>
+<rect x="84.0" y="643" width="102.0" height="16" rx="2" fill="white" fill-opacity="0.92"/>
+<text x="135" y="655" text-anchor="middle" font-size="11" fill="#182a3d">DrawCardsForSide</text>
+<rect x="252.0" y="663" width="96.0" height="16" rx="2" fill="white" fill-opacity="0.92"/>
+<text x="300" y="675" text-anchor="middle" font-size="11" fill="#182a3d">GetSlotsForSide</text>
+<rect x="442.0" y="663" width="66.0" height="16" rx="2" fill="white" fill-opacity="0.92"/>
+<text x="475" y="675" text-anchor="middle" font-size="11" fill="#182a3d">TakeDamage</text>
+<rect x="737.0" y="653" width="126.0" height="16" rx="2" fill="white" fill-opacity="0.92"/>
+<text x="800" y="665" text-anchor="middle" font-size="11" fill="#182a3d">IsEmpty / TakeDamage</text>
+<rect x="1112.0" y="608" width="96.0" height="16" rx="2" fill="white" fill-opacity="0.92"/>
+<text x="1160" y="620" text-anchor="middle" font-size="11" fill="#182a3d">GetSlotsForSide</text>
+<rect x="1018.0" y="683" width="84.0" height="16" rx="2" fill="white" fill-opacity="0.92"/>
+<text x="1060" y="695" text-anchor="middle" font-size="11" fill="#182a3d">currentAttack</text>
+</svg>
