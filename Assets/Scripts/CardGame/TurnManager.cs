@@ -141,6 +141,7 @@ public class TurnManager : MonoBehaviour
 
             if (drawnCard != null)
             {
+                SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDrawClip);
                 playerHand.Add(drawnCard);
                 playerHandManager.AddCardToHand(drawnCard);
                 playerHandManager.UpdateCardPositions();
@@ -154,6 +155,7 @@ public class TurnManager : MonoBehaviour
 
             if (drawnCard != null)
             {
+                SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDrawClip);
                 botHand.Add(drawnCard);
                 botHandManager.AddCardToHand(drawnCard);
             }
@@ -501,6 +503,7 @@ public class TurnManager : MonoBehaviour
                 }
 
                 botHandManager.UpdateCardPositions();
+                SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardPlayClip);
 
                 madeAction = true;
 
@@ -681,6 +684,8 @@ public class TurnManager : MonoBehaviour
 
     public void DrawCardsForSide(bool isPlayer, int count)
     {
+        bool drewAnyCard = false;
+
         for (int i = 0; i < count; i++)
         {
             if (isPlayer)
@@ -689,6 +694,7 @@ public class TurnManager : MonoBehaviour
 
                 if (drawnCard != null)
                 {
+                    drewAnyCard = true;
                     playerHand.Add(drawnCard);
                     playerHandManager.AddCardToHand(drawnCard);
                 }
@@ -699,10 +705,16 @@ public class TurnManager : MonoBehaviour
 
                 if (drawnCard != null)
                 {
+                    drewAnyCard = true;
                     botHand.Add(drawnCard);
                     botHandManager.AddCardToHand(drawnCard);
                 }
             }
+        }
+
+        if (drewAnyCard)
+        {
+            SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDrawClip);
         }
     }
 

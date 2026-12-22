@@ -10,12 +10,7 @@ public class EndTurnButton : MonoBehaviour
 
         if (turnManager.turn)
         {
-            Debug.Log("Кнопка нажата");
             turnManager.StartBattlePhase();
-        }
-        else
-        {
-            Debug.Log("Сейчас ход бота!");
         }
     }
 }

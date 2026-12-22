@@ -1291,6 +1291,60 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 380977467}
   m_CullTransparentMesh: 1
+--- !u!1 &401579546
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 401579548}
+  - component: {fileID: 401579547}
+  m_Layer: 0
+  m_Name: SFX Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &401579547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 401579546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e03ffcb6a7dc509459cc38824f3fa7a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXManager
+  cardPlayClip: {fileID: 8300000, guid: c8e453b75030468449fc42e0864bf33d, type: 3}
+  cardDrawClip: {fileID: 8300000, guid: 502a0040d081afb45b2fa61c9ed9c480, type: 3}
+  deckShuffleClip: {fileID: 8300000, guid: f2ce239f0580892448504c235c46eb9c, type: 3}
+  spellCastClip: {fileID: 0}
+  attackHitClip: {fileID: 0}
+  cardDeathClip: {fileID: 0}
+  endTurnBtnClip: {fileID: 0}
+  chairFallClip: {fileID: 8300000, guid: c8cc828f2180af54c9d9fe8957952837, type: 3}
+  chairSqueaky: {fileID: 8300000, guid: a9fbba7cf902a6e4686cf0aeaeba4bed, type: 3}
+  sfxVolume: 0.5
+--- !u!4 &401579548
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 401579546}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.38188, y: 0.72, z: -3.20347}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -7214,3 +7268,4 @@ SceneRoots:
   - {fileID: 624291008}
   - {fileID: 785006632}
   - {fileID: 2041892850}
+  - {fileID: 401579548}
