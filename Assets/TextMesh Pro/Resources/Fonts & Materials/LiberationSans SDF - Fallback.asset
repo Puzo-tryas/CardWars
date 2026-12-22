@@ -6672,6 +6672,7 @@ MonoBehaviour:
           m_YAdvance: 0
       m_FeatureLookupFlags: 0
     - m_FirstAdjustmentRecord:
+<<<<<<< HEAD
         m_GlyphIndex: 1018
         m_GlyphValueRecord:
           m_XPlacement: 0
@@ -6784,22 +6785,42 @@ MonoBehaviour:
           m_XAdvance: -0.9658203
           m_YAdvance: 0
       m_SecondAdjustmentRecord:
+=======
+>>>>>>> parent of 9f6d11b (add Shonin)
         m_GlyphIndex: 980
         m_GlyphValueRecord:
           m_XPlacement: 0
           m_YPlacement: 0
+<<<<<<< HEAD
+=======
+          m_XAdvance: -5.7529297
+          m_YAdvance: 0
+      m_SecondAdjustmentRecord:
+        m_GlyphIndex: 1024
+        m_GlyphValueRecord:
+          m_XPlacement: 0
+          m_YPlacement: 0
+>>>>>>> parent of 9f6d11b (add Shonin)
           m_XAdvance: 0
           m_YAdvance: 0
       m_FeatureLookupFlags: 0
     - m_FirstAdjustmentRecord:
+<<<<<<< HEAD
         m_GlyphIndex: 968
+=======
+        m_GlyphIndex: 990
+>>>>>>> parent of 9f6d11b (add Shonin)
         m_GlyphValueRecord:
           m_XPlacement: 0
           m_YPlacement: 0
           m_XAdvance: -0.9658203
           m_YAdvance: 0
       m_SecondAdjustmentRecord:
+<<<<<<< HEAD
         m_GlyphIndex: 981
+=======
+        m_GlyphIndex: 1024
+>>>>>>> parent of 9f6d11b (add Shonin)
         m_GlyphValueRecord:
           m_XPlacement: 0
           m_YPlacement: 0
@@ -6807,6 +6828,7 @@ MonoBehaviour:
           m_YAdvance: 0
       m_FeatureLookupFlags: 0
     - m_FirstAdjustmentRecord:
+<<<<<<< HEAD
         m_GlyphIndex: 968
         m_GlyphValueRecord:
           m_XPlacement: 0
@@ -6823,12 +6845,16 @@ MonoBehaviour:
       m_FeatureLookupFlags: 0
     - m_FirstAdjustmentRecord:
         m_GlyphIndex: 968
+=======
+        m_GlyphIndex: 1013
+>>>>>>> parent of 9f6d11b (add Shonin)
         m_GlyphValueRecord:
           m_XPlacement: 0
           m_YPlacement: 0
           m_XAdvance: -0.9658203
           m_YAdvance: 0
       m_SecondAdjustmentRecord:
+<<<<<<< HEAD
         m_GlyphIndex: 992
         m_GlyphValueRecord:
           m_XPlacement: 0
@@ -6935,6 +6961,9 @@ MonoBehaviour:
           m_YAdvance: 0
       m_SecondAdjustmentRecord:
         m_GlyphIndex: 1014
+=======
+        m_GlyphIndex: 1024
+>>>>>>> parent of 9f6d11b (add Shonin)
         m_GlyphValueRecord:
           m_XPlacement: 0
           m_YPlacement: 0
@@ -6956,6 +6985,7 @@ MonoBehaviour:
           m_XAdvance: 0
           m_YAdvance: 0
       m_FeatureLookupFlags: 0
+<<<<<<< HEAD
     - m_FirstAdjustmentRecord:
         m_GlyphIndex: 980
         m_GlyphValueRecord:
@@ -6986,6 +7016,8 @@ MonoBehaviour:
           m_XAdvance: 0
           m_YAdvance: 0
       m_FeatureLookupFlags: 0
+=======
+>>>>>>> parent of 9f6d11b (add Shonin)
     m_MarkToBaseAdjustmentRecords: []
     m_MarkToMarkAdjustmentRecords: []
   m_ShouldReimportFontFeatures: 0
