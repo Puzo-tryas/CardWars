@@ -2013,6 +2013,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChairInteraction
   turnManager: {fileID: 1568698096}
   sitPlace: {fileID: 1076391531}
+  standUpPlace: {fileID: 2041892850}
   isOccupied: 0
 --- !u!4 &485049988 stripped
 Transform:
@@ -5189,6 +5190,33 @@ MonoBehaviour:
   isSitting: 0
   moveSpeed: 1.5
   cameraTransform: {fileID: 1740055794}
+--- !u!54 &1604967017
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1604967008}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 112
+  m_CollisionDetection: 0
 --- !u!4 &1740055794 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8479593334403072317, guid: c60a097655250274b8ae0d3919f5f107, type: 3}
@@ -6529,6 +6557,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0026e3909dcab99498c7e6ad5b6d1dd0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LandSlot
+--- !u!1 &2041892849
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2041892850}
+  m_Layer: 0
+  m_Name: Stand Up Place
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2041892850
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2041892849}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.541, y: 0.72, z: -5.552}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2043756528
 GameObject:
   m_ObjectHideFlags: 0
@@ -6977,6 +7036,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7197900443015836912, guid: c60a097655250274b8ae0d3919f5f107, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1604967012}
+    - targetCorrespondingSourceObject: {fileID: 7197900443015836912, guid: c60a097655250274b8ae0d3919f5f107, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1604967017}
     - targetCorrespondingSourceObject: {fileID: 1342143863113969595, guid: c60a097655250274b8ae0d3919f5f107, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1163418646}
@@ -7151,3 +7213,4 @@ SceneRoots:
   - {fileID: 2043756529}
   - {fileID: 624291008}
   - {fileID: 785006632}
+  - {fileID: 2041892850}

@@ -5,6 +5,7 @@ public class ChairInteraction : MonoBehaviour
 {
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private Transform sitPlace;
+    [SerializeField] private Transform standUpPlace;
 
     public bool isOccupied = false;
 
@@ -50,6 +51,8 @@ public class ChairInteraction : MonoBehaviour
     public void StandUp(Transform playerTransform, PlayerController movementScript)
     {
         playerTransform.SetParent(null);
+        playerTransform.position = standUpPlace.position;
+        playerTransform.rotation = standUpPlace.rotation;
         movementScript.isSitting = false;
         isOccupied = false;
 
