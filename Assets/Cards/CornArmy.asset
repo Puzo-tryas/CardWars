@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0e05128e29be4a4dbc42e044bb4399f, type: 3}
+  m_Name: CornArmy
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: "\u041A\u0443\u043A\u0443\u0440\u0443\u0437\u043D\u0430\u044F \u0430\u0440\u043C\u0438\u044F"
+  cardType: 0
+  faction: 1
+  manaCost: 2
+  attack: 4
+  health: 6
+  cardArt: {fileID: -5430099431604803414, guid: 26b16da5380f6014eb4a00091d88af70, type: 3}
+  abilities: []
