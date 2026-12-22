@@ -1,0 +1,28 @@
+%% Диаграмма активности: розыгрыш карты из руки.
+%% Показаны ветви свободного/занятого слота, хода не игрока,
+%% нехватки маны и разделение на заклинание/существо.
+flowchart TD
+    Start(["Начало: карта выбрана в руке, игрок нажал ЛКМ по слоту"]) --> A["Найти слот Creature_Slot и получить LandSlot"]
+    A --> D1{"Слот свободен?<br/>slot != null и slot.IsEmpty()"}
+    D1 -- Нет --> E1(["Конец: карта не разыгрывается, выделение сохраняется"])
+    D1 -- Да --> A2["InputManager.PlayCard(selectedCard, landTransform)"]
+    A2 --> D2{"Ход игрока?<br/>turnManager.turn"}
+    D2 -- Нет --> E2(["Конец: выход из PlayCard, карта остаётся в руке"])
+    D2 -- Да --> A3["HandManager.SpendMana(card.currentMana)"]
+    A3 --> D3{"Мана списана?<br/>SpendMana == true"}
+    D3 -- Нет --> E3(["Конец: мана не изменена, карта остаётся в руке"])
+    D3 -- Да --> A4["RemoveCardFromHand(card.gameObject); сброс выделения"]
+    A4 --> D4{"Тип карты — Spell?<br/>cardData.cardType == Spell"}
+    D4 -- Да, заклинание --> S1["CastSpell(card)"]
+    S1 --> S2["CardAbility.OnPlay(card, null, turnManager)"]
+    S2 --> S3["Destroy(card.gameObject)"]
+    S3 --> S4["TurnManager.UpdateInGameUI()"]
+    S4 --> E4(["Конец"])
+    D4 -- Нет, существо --> M1["MoveCardToSlot(card, landTransform)"]
+    M1 --> M2["slot.currentCardOnSlot = card"]
+    M2 --> M3["TurnManager.RecalculateAuras()"]
+    M3 --> M4["isPlayedOnField = true; currentSlot = slot"]
+    M4 --> M5["CardAbility.OnPlay(card, slot, turnManager); ApplyAura(...)"]
+    M5 --> M6["StartCoroutine(AnimateCardToSlot(...))"]
+    M6 --> M7["TurnManager.UpdateInGameUI()"]
+    M7 --> E5(["Конец"])
