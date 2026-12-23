@@ -246,7 +246,7 @@ public class CardDisplay : MonoBehaviour
             }
             else
             {
-                healthText.color = Color.black;
+                healthText.color = Color.white;
             }
 
             if (currentAttack > cardData.attack)
@@ -255,7 +255,7 @@ public class CardDisplay : MonoBehaviour
             }
             else
             {
-                attackText.color = Color.black;
+                attackText.color = Color.white;
             }
         }
     }

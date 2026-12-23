@@ -65,7 +65,7 @@ public class CameraControll : MonoBehaviour
             else
             {
                 xRotation = Mathf.Clamp(xRotation, -45f, 45f);
-                yRotation = Mathf.Clamp(yRotation, -75f, 75f);
+                yRotation = Mathf.Clamp(yRotation, -45f, 45f);
             }
 
             mainCamera.transform.rotation = Quaternion.Euler(xRotation, yRotation, 0f);

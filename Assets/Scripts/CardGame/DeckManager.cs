@@ -14,8 +14,6 @@ public class DeckManager : MonoBehaviour
 
     private void ShuffleDeck()
     {
-        SFXManager.Instance?.PlaySFX(SFXManager.Instance.deckShuffleClip);
-
         for (int i = 0; i < cardsInDeck.Count; i++)
         {
             CardData temp = cardsInDeck[i];

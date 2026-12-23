@@ -5,24 +5,15 @@ public class PlayerController : MonoBehaviour
     public bool isSitting = false;
     [SerializeField] private float moveSpeed = 10f;
     public Transform cameraTransform;
-    private Rigidbody rb;
 
     void Start()
     {
-        rb = GetComponent<Rigidbody>();
+        
     }
 
-    void FixedUpdate()
+    void Update()
     {
-        if (isSitting)
-        {
-            if (rb != null) rb.isKinematic = true;
-            return;
-        }
-        else
-        {
-            if (rb != null) rb.isKinematic = false;
-        }
+        if (isSitting) return;
 
         Vector3 forward = cameraTransform.forward;
         Vector3 right = cameraTransform.right;
@@ -32,14 +23,11 @@ public class PlayerController : MonoBehaviour
         forward.Normalize();
         right.Normalize();
 
-        float horizontal = Input.GetAxisRaw("Horizontal");
-        float vertical = Input.GetAxisRaw("Vertical");
+        float horizontal = Input.GetAxis("Horizontal");
+        float vertical = Input.GetAxis("Vertical");
 
-        Vector3 moveDirection = (forward * vertical + right * horizontal).normalized;
+        Vector3 moveDirection = forward * vertical + right * horizontal;
 
-        if (rb != null)
-        {
-            rb.linearVelocity = new Vector3(moveDirection.x * moveSpeed, rb.linearVelocity.y, moveDirection.z * moveSpeed);
-        }
+        transform.Translate(moveDirection * moveSpeed * Time.deltaTime, Space.World);
     }
 }
