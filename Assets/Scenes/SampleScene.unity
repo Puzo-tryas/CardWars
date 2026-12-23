@@ -198,7 +198,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0--- !u!224 &20210326
+  m_IsActive: 1--- !u!224 &20210326
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1056,6 +1056,9 @@ RectTransform:
   - {fileID: 775457521}
   - {fileID: 1190859436}
   - {fileID: 1123040747}
+  - {fileID: 137652063}
+  - {fileID: 1909416253}
+  - {fileID: 370005204}
   m_Father: {fileID: 145393936}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1386,7 +1389,7 @@ RectTransform:
   - {fileID: 1267401156}
   - {fileID: 1103580743}
   - {fileID: 749465518}
-  m_Father: {fileID: 145393936}
+  m_Father: {fileID: 81048860}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
@@ -1604,13 +1607,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1240164299}
+  - {fileID: 20210326}
   - {fileID: 1959689207}
   - {fileID: 81048860}
   - {fileID: 263721825}
   - {fileID: 299101141}
-  - {fileID: 137652063}
-  - {fileID: 1909416253}
-  - {fileID: 370005204}
   - {fileID: 1102727893}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -3389,7 +3390,7 @@ RectTransform:
   m_Children:
   - {fileID: 1509535121}
   - {fileID: 640553369}
-  m_Father: {fileID: 145393936}
+  m_Father: {fileID: 81048860}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
@@ -4842,6 +4843,7 @@ MonoBehaviour:
   sitPlace: {fileID: 1076391531}
   isOccupied: 0
   standUpPlace: {fileID: 2041892850}
+  sitHint: {fileID: 20210325}
 --- !u!4 &485049988 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6610797400938870209, guid: eacbc1fedd3e84948887fdc9315f08d9, type: 3}
@@ -15215,7 +15217,7 @@ RectTransform:
   - {fileID: 1923753294}
   - {fileID: 1586653862}
   - {fileID: 1411964617}
-  m_Father: {fileID: 145393936}
+  m_Father: {fileID: 81048860}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
