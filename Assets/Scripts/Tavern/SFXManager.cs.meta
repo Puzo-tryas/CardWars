@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: e03ffcb6a7dc509459cc38824f3fa7a9
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - cardPlayClip: {instanceID: 0}
+  - cardDrawClip: {instanceID: 0}
+  - deckShuffleClip: {instanceID: 0}
+  - spellCastClip: {instanceID: 0}
+  - attackHitClip: {instanceID: 0}
+  - cardDeathClip: {instanceID: 0}
+  - endTurnBtnClip: {instanceID: 0}
+  - chairFallClip: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

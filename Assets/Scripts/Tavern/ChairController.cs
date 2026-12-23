@@ -44,6 +44,7 @@ public class ChairController : MonoBehaviour
         {
             case ChairState.Normal:
                 currentQte = 0;
+                if (Input.GetKeyDown(KeyCode.S)) SFXManager.Instance?.PlaySFX(SFXManager.Instance.chairSqueaky);
 
                 if (Input.GetKey(KeyCode.S) && (cam == null || cam.isTopDownView == false))
                 {
@@ -75,6 +76,7 @@ public class ChairController : MonoBehaviour
                 if(currentAngle >= 90)
                 {
                     currentState = ChairState.OnFloor;
+                    SFXManager.Instance?.PlaySFX(SFXManager.Instance.chairFallClip);
                     qteUI.SetActive(true);
                     if (qteCountText != null) qteCountText.text = $"{maxQte}";
                     if (qteInstructionText != null) qteInstructionText.text = "Нажимайте E";
