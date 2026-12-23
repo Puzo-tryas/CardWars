@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: Pig
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: "\u0421\u0432\u0438\u043D\u044C\u044F"
+  cardType: 0
+  faction: 0
   manaCost: 1
   attack: 1
   health: 4
-  cardArt: {fileID: -2615874204119335, guid: a3e5e3653aa6f494081d65cb64f9eef1, type: 3}
+  cardArt: {fileID: -8402807751764492338, guid: 81f5505924bf9874b99009bf2f41a921, type: 3}
   abilities:
   - {fileID: 11400000, guid: 19228431b5f3ed94bb91dd958a3d16c2, type: 2}
