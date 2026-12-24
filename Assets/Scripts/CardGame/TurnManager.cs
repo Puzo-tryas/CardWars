@@ -50,6 +50,9 @@ public class TurnManager : MonoBehaviour
     public TMP_Text gameOverText;
     [SerializeField] private GameObject gameOverOverlay;
     [SerializeField] private TMP_Text resultDescription;
+    [SerializeField] private GameObject gameOverPanel;
+    [SerializeField] private Image resultIcon;
+    [SerializeField] private Animator bossAnimator;
 
     public GameObject crosshair;
     public GameObject inGameUI;
@@ -67,13 +70,31 @@ public class TurnManager : MonoBehaviour
     public bool isGameStarted = false;
     public bool isGamePaused = false;
     private bool isBattling = false;
+    private bool isGameOver = false;
+    private Sprite victoryIconSprite;
+    private Sprite defeatIconSprite;
+
+    private void Awake()
+    {
+        ResolveGameOverReferences();
+        ResolveBossAnimator();
+        victoryIconSprite = Resources.Load<Sprite>("GameOverIcons/VictoryIcon");
+        defeatIconSprite = Resources.Load<Sprite>("GameOverIcons/DefeatIcon");
+    }
 
     public void StartGame()
     {
         if (isGameStarted) return;
 
-        if (gameOverOverlay != null)
-            gameOverOverlay.SetActive(false);
+        CloseGameOverUI();
+        ResetBossAnimation();
+        isGamePaused = false;
+
+        if (endTurnButton != null)
+            endTurnButton.SetActive(true);
+
+        if (crosshair != null)
+            crosshair.SetActive(true);
 
         gameThings.SetActive(true);
 
@@ -643,6 +664,7 @@ public class TurnManager : MonoBehaviour
     private void GameOver(bool victory)
     {
         isGameStarted = false;
+        isGameOver = true;
 
         if (endTurnButton != null)
             endTurnButton.SetActive(false);
@@ -653,8 +675,23 @@ public class TurnManager : MonoBehaviour
         if (inGameUI != null)
             inGameUI.SetActive(false);
 
+        ResolveGameOverReferences();
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(true);
+
+        // GameOverOverlay — это чёрная плашка-затемнение. В дизайне окна
+        // она выключена, иначе перекрывает фон и текст результата.
         if (gameOverOverlay != null)
-            gameOverOverlay.SetActive(true);
+            gameOverOverlay.SetActive(false);
+
+        if (inputManager != null)
+            inputManager.enabled = false;
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        UpdateResultIcon(victory);
 
         if (gameOverText != null)
         {
@@ -680,6 +717,130 @@ public class TurnManager : MonoBehaviour
                 ? "Вы одолели противника"
                 : "Противник оказался сильнее";
         }
+
+        PlayBossReaction(victory);
+    }
+
+    /// <summary>
+    /// Кнопка "Продолжить" на окне победы/поражения: закрывает окно и начинает новый матч.
+    /// </summary>
+    public void ContinueGame()
+    {
+        if (!isGameOver) return;
+        StartGame();
+    }
+
+    /// <summary>
+    /// Закрывает окно результата, возвращает курсор и управление.
+    /// </summary>
+    public void CloseGameOverUI()
+    {
+        ResolveGameOverReferences();
+        isGameOver = false;
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(false);
+
+        if (gameOverOverlay != null)
+            gameOverOverlay.SetActive(false);
+
+        if (inputManager != null)
+            inputManager.enabled = true;
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+
+    private void ResolveGameOverReferences()
+    {
+        if (gameOverPanel == null && gameOverOverlay != null)
+        {
+            Transform parent = gameOverOverlay.transform.parent;
+            if (parent != null)
+                gameOverPanel = parent.gameObject;
+        }
+
+        if (resultIcon == null && gameOverPanel != null)
+        {
+            Transform iconTransform = gameOverPanel.transform.Find("ResultIcon");
+            if (iconTransform != null)
+                resultIcon = iconTransform.GetComponent<Image>();
+        }
+    }
+
+    private void ResolveBossAnimator()
+    {
+        if (bossAnimator != null) return;
+
+        foreach (Animator candidate in UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Exclude))
+        {
+            if (candidate.runtimeAnimatorController == null) continue;
+
+            bool isBossController =
+                candidate.runtimeAnimatorController.name == "BossSit" ||
+                (HasTrigger(candidate, "Win") && HasTrigger(candidate, "Lose"));
+
+            if (isBossController)
+            {
+                bossAnimator = candidate;
+                return;
+            }
+        }
+    }
+
+    private void PlayBossReaction(bool playerVictory)
+    {
+        ResolveBossAnimator();
+        if (bossAnimator == null) return;
+
+        // The Boss — противник: если выиграл игрок, Boss проиграл.
+        string triggerName = playerVictory ? "Lose" : "Win";
+        if (HasTrigger(bossAnimator, triggerName))
+            bossAnimator.SetTrigger(triggerName);
+    }
+
+    private void ResetBossAnimation()
+    {
+        ResolveBossAnimator();
+        if (bossAnimator == null) return;
+
+        bossAnimator.ResetTrigger("Win");
+        bossAnimator.ResetTrigger("Lose");
+
+        if (bossAnimator.runtimeAnimatorController != null &&
+            bossAnimator.HasState(0, Animator.StringToHash("SitGun")))
+        {
+            bossAnimator.Play("SitGun", 0, 0f);
+        }
+    }
+
+    private static bool HasTrigger(Animator animator, string triggerName)
+    {
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Trigger &&
+                parameter.name == triggerName)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void UpdateResultIcon(bool victory)
+    {
+        if (resultIcon == null) return;
+
+        if (victoryIconSprite == null)
+            victoryIconSprite = Resources.Load<Sprite>("GameOverIcons/VictoryIcon");
+        if (defeatIconSprite == null)
+            defeatIconSprite = Resources.Load<Sprite>("GameOverIcons/DefeatIcon");
+
+        Sprite sprite = victory ? victoryIconSprite : defeatIconSprite;
+        if (sprite != null)
+            resultIcon.sprite = sprite;
+
+        resultIcon.gameObject.SetActive(true);
     }
 
     public void DrawCardsForSide(bool isPlayer, int count)

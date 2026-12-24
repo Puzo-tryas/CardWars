@@ -20,7 +20,7 @@ public class ChairInteraction : MonoBehaviour
         if (isOccupied) return;
         isOccupied = true;
 
-        if (sitHint != null) sitHint.SetActive(false);
+        SetSitHintVisible(false);
 
         movementScript.isSitting = true;
 
@@ -59,7 +59,7 @@ public class ChairInteraction : MonoBehaviour
         movementScript.isSitting = false;
         isOccupied = false;
 
-        if (sitHint != null) sitHint.SetActive(true);
+        SetSitHintVisible(true);
 
         if (MusicManager.Instance != null)
         {
@@ -73,6 +73,7 @@ public class ChairInteraction : MonoBehaviour
             turnManager.inGameUI.SetActive(false);
             turnManager.crosshair.SetActive(true);
             turnManager.endTurnButton.SetActive(false);
+            turnManager.CloseGameOverUI();
 
             if (turnManager.playerHandManager != null)
             {
@@ -80,5 +81,21 @@ public class ChairInteraction : MonoBehaviour
                 turnManager.botHandManager.HideHand();
             }
         }
+    }
+
+    /// <summary>
+    /// В сцене ссылка sitHint могла потеряться — тогда ищем подсказку по имени.
+    /// </summary>
+    private void SetSitHintVisible(bool visible)
+    {
+        if (sitHint == null)
+        {
+            GameObject hint = GameObject.Find("SitHint");
+            if (hint != null)
+                sitHint = hint;
+        }
+
+        if (sitHint != null)
+            sitHint.SetActive(visible);
     }
 }
