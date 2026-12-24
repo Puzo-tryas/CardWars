@@ -141,7 +141,7 @@ public class TurnManager : MonoBehaviour
 
             if (drawnCard != null)
             {
-                SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDrawClip);
+                SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDrawClip, SFXManager.Instance.cardDrawVolume);
                 playerHand.Add(drawnCard);
                 playerHandManager.AddCardToHand(drawnCard);
                 playerHandManager.UpdateCardPositions();
@@ -155,7 +155,7 @@ public class TurnManager : MonoBehaviour
 
             if (drawnCard != null)
             {
-                SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDrawClip);
+                SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDrawClip, SFXManager.Instance.cardDrawVolume);
                 botHand.Add(drawnCard);
                 botHandManager.AddCardToHand(drawnCard);
             }
@@ -273,10 +273,12 @@ public class TurnManager : MonoBehaviour
                 if (turn)
                 {
                     botHP -= attackDamage;
+                    SFXManager.Instance?.PlaySFX(SFXManager.Instance.characterDMG, SFXManager.Instance.characterDMGVolume);
                 }
                 else
                 {
                     playerHP -= attackDamage;
+                    SFXManager.Instance?.PlaySFX(SFXManager.Instance.characterDMG, SFXManager.Instance.characterDMGVolume);
                 }
 
                 UpdateInGameUI();
@@ -503,7 +505,7 @@ public class TurnManager : MonoBehaviour
                 }
 
                 botHandManager.UpdateCardPositions();
-                SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardPlayClip);
+                SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardPlayClip, SFXManager.Instance.cardPlayVolume);
 
                 madeAction = true;
 
@@ -662,12 +664,14 @@ public class TurnManager : MonoBehaviour
 
             if (victory)
             {
+                SFXManager.Instance?.PlaySFX(SFXManager.Instance.victory, SFXManager.Instance.victoryVolume);
                 gameOverText.text = "ПОБЕДА!";
                 gameOverText.color =
                     new Color32(65, 107, 50, 255);
             }
             else
             {
+                SFXManager.Instance?.PlaySFX(SFXManager.Instance.fail, SFXManager.Instance.failVolume);
                 gameOverText.text = "ПОРАЖЕНИЕ";
                 gameOverText.color =
                     new Color32(165, 45, 45, 255);
@@ -714,7 +718,7 @@ public class TurnManager : MonoBehaviour
 
         if (drewAnyCard)
         {
-            SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDrawClip);
+            SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDrawClip, SFXManager.Instance.cardDrawVolume);
         }
     }
 
