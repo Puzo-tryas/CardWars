@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class EndTurnButton : MonoBehaviour
 {
+    [SerializeField] private bool isPlayerHand = true;
+
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private HandManager playerHandManager;
 
