@@ -4,6 +4,8 @@ using UnityEngine;
 public class HandManager : MonoBehaviour
 {
     [Header("Настройки руки")]
+    [SerializeField] private bool isPlayerHand = true;
+
     [SerializeField] private Transform handCenterPoint;
     [SerializeField] private float cardSpacing = 1.5f;
 
@@ -100,6 +102,7 @@ public class HandManager : MonoBehaviour
         CardDisplay display = newCard.GetComponent<CardDisplay>();
         if (display != null)
         {
+            display.isPlayerCard = isPlayerHand;
             display.ApplyCardData(data);
         }
 
