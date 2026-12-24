@@ -75,8 +75,6 @@ public class CardDisplay : MonoBehaviour
         baseHP = cardData.health;
         currentHealth = baseHP;
 
-        nameText.text = cardData.cardName;
-
         if (cardData.cardType == CardData.CardType.Building)
         {
             typeText.text = "Строение";

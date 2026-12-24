@@ -10,8 +10,6 @@ public class DeckManager : MonoBehaviour
 
     private List<CardData> cardsInDeck = new List<CardData>();
 
-    private DeckVisual deckVisual;
-
     private void ShuffleDeck()
     {
         SFXManager.Instance?.PlaySFX(SFXManager.Instance.deckShuffleClip);

@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
-using Unity.Collections.Tests.CoreCLR.TestJobs;
 using UnityEngine;
 using static CardData;
 
@@ -13,7 +12,6 @@ public class InputManager : MonoBehaviour
 
     private CardDisplay selectedCard;
     private CardDisplay hoveredCard;
-    private CardDisplay inspectedCard;
     private LandSlot hoveredLandSlot;
     private GameObject inspectPreviewObj;
 

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class CameraControll : MonoBehaviour
@@ -16,6 +17,21 @@ public class CameraControll : MonoBehaviour
     private float yRotation = 0f;
     [SerializeField] private PlayerController playerController;
 
+    [Header("Подсказки управления")]
+    [SerializeField] private TMP_Text hintText;
+    [SerializeField] private float hintRaycastDistance = 3f;
+
+    private RectTransform hintRect;
+    private Vector2 hintDefaultAnchoredPosition;
+    private Vector2 hintDefaultSize;
+    private Vector2 hintDefaultAnchorMin;
+    private Vector2 hintDefaultAnchorMax;
+    private Vector2 hintDefaultPivot;
+    private float hintDefaultFontSize;
+    private TextAlignmentOptions hintDefaultAlignment;
+    private TurnManager turnManager;
+    private int hintMode = -1;
+
     void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
@@ -24,6 +40,31 @@ public class CameraControll : MonoBehaviour
         {
             defaultCameraLocalPos = mainCamera.transform.localPosition;
         }
+
+        if (hintText == null)
+        {
+            GameObject hintObject = GameObject.Find("SitHint");
+            if (hintObject != null)
+                hintText = hintObject.GetComponent<TMP_Text>();
+        }
+
+        if (hintText != null)
+        {
+            hintRect = hintText.rectTransform;
+            hintDefaultAnchoredPosition = hintRect.anchoredPosition;
+            hintDefaultSize = hintRect.sizeDelta;
+            hintDefaultAnchorMin = hintRect.anchorMin;
+            hintDefaultAnchorMax = hintRect.anchorMax;
+            hintDefaultPivot = hintRect.pivot;
+            hintDefaultFontSize = hintText.fontSize;
+            hintDefaultAlignment = hintText.alignment;
+            hintText.gameObject.SetActive(false);
+        }
+
+        TurnManager[] managers =
+            UnityEngine.Object.FindObjectsByType<TurnManager>(FindObjectsInactive.Exclude);
+        if (managers.Length > 0)
+            turnManager = managers[0];
     }
 
     void Update()
@@ -128,7 +169,94 @@ public class CameraControll : MonoBehaviour
                     chairInteraction.SitDown(playerController.transform, playerController);
                 }
             }
-        } 
+        }
+
+        UpdateHint(sitting);
+    }
+
+    private void UpdateHint(bool sitting)
+    {
+        if (hintText == null) return;
+
+        int desiredMode = -1;
+
+        // Во время окна результата подсказки не показываем.
+        if (turnManager == null || !turnManager.IsGameOverScreenVisible)
+        {
+            if (sitting)
+                desiredMode = 1;
+            else
+                desiredMode = IsLookingAtAvailableChair() ? 2 : 0;
+        }
+
+        if (desiredMode == hintMode) return;
+
+        hintMode = desiredMode;
+        ApplyHint(desiredMode);
+    }
+
+    private bool IsLookingAtAvailableChair()
+    {
+        if (mainCamera == null) return false;
+
+        Ray ray = new Ray(mainCamera.transform.position, mainCamera.transform.forward);
+        if (Physics.Raycast(ray, out RaycastHit hit, hintRaycastDistance))
+        {
+            ChairInteraction chair = hit.collider.GetComponent<ChairInteraction>();
+            return chair != null && !chair.isOccupied;
+        }
+
+        return false;
+    }
+
+    private void ApplyHint(int mode)
+    {
+        if (hintText == null) return;
+
+        if (mode < 0)
+        {
+            hintText.gameObject.SetActive(false);
+            return;
+        }
+
+        if (mode == 0)
+        {
+            // Обычная подсказка, пока игрок не сидит.
+            hintText.text = "Сядьте за стол";
+            hintText.fontSize = hintDefaultFontSize;
+            hintText.alignment = hintDefaultAlignment;
+            hintRect.anchorMin = hintDefaultAnchorMin;
+            hintRect.anchorMax = hintDefaultAnchorMax;
+            hintRect.pivot = hintDefaultPivot;
+            hintRect.anchoredPosition = hintDefaultAnchoredPosition;
+            hintRect.sizeDelta = hintDefaultSize;
+        }
+        else if (mode == 2)
+        {
+            // Наведение на стул: к подсказке добавляется E.
+            hintText.text = "Сядьте за стол — E";
+            hintText.fontSize = hintDefaultFontSize;
+            hintText.alignment = hintDefaultAlignment;
+            hintRect.anchorMin = hintDefaultAnchorMin;
+            hintRect.anchorMax = hintDefaultAnchorMax;
+            hintRect.pivot = hintDefaultPivot;
+            hintRect.anchoredPosition = hintDefaultAnchoredPosition;
+            hintRect.sizeDelta = hintDefaultSize;
+        }
+        else
+        {
+            // Сидим: управление наверху справа, чтобы не перекрывать карты.
+            hintText.text = "X — вид сверху\nЗажмите S, чтобы качаться\nПробел — встать";
+            hintText.fontSize = 28f;
+            hintText.alignment = TextAlignmentOptions.TopRight;
+            hintRect.anchorMin = new Vector2(1f, 1f);
+            hintRect.anchorMax = new Vector2(1f, 1f);
+            hintRect.pivot = new Vector2(1f, 1f);
+            hintRect.anchoredPosition = new Vector2(-30f, -30f);
+            hintRect.sizeDelta = new Vector2(520f, 130f);
+        }
+
+        hintText.gameObject.SetActive(true);
     }
 
     private void ToggleTopDownView()

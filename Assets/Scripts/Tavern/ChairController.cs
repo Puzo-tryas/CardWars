@@ -1,7 +1,5 @@
-using System;
 using UnityEngine;
 using TMPro;
-using TMPro.Examples;
 
 public class ChairController : MonoBehaviour
 {

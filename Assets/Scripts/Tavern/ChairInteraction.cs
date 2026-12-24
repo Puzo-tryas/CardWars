@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 
 public class ChairInteraction : MonoBehaviour
@@ -6,7 +5,6 @@ public class ChairInteraction : MonoBehaviour
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private Transform sitPlace;
     [SerializeField] private Transform standUpPlace;
-    [SerializeField] private GameObject sitHint;
 
     public bool isOccupied = false;
 
@@ -19,8 +17,6 @@ public class ChairInteraction : MonoBehaviour
 
         if (isOccupied) return;
         isOccupied = true;
-
-        SetSitHintVisible(false);
 
         movementScript.isSitting = true;
 
@@ -59,8 +55,6 @@ public class ChairInteraction : MonoBehaviour
         movementScript.isSitting = false;
         isOccupied = false;
 
-        SetSitHintVisible(true);
-
         if (MusicManager.Instance != null)
         {
             MusicManager.Instance.PlayTavernMusic();
@@ -69,7 +63,6 @@ public class ChairInteraction : MonoBehaviour
         if (turnManager != null)
         {
             turnManager.isGamePaused = true;
-            turnManager.gameOverText.gameObject.SetActive(false);
             turnManager.inGameUI.SetActive(false);
             turnManager.crosshair.SetActive(true);
             turnManager.endTurnButton.SetActive(false);
@@ -81,21 +74,5 @@ public class ChairInteraction : MonoBehaviour
                 turnManager.botHandManager.HideHand();
             }
         }
-    }
-
-    /// <summary>
-    /// В сцене ссылка sitHint могла потеряться — тогда ищем подсказку по имени.
-    /// </summary>
-    private void SetSitHintVisible(bool visible)
-    {
-        if (sitHint == null)
-        {
-            GameObject hint = GameObject.Find("SitHint");
-            if (hint != null)
-                sitHint = hint;
-        }
-
-        if (sitHint != null)
-            sitHint.SetActive(visible);
     }
 }

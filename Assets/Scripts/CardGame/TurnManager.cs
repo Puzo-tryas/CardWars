@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -48,7 +47,6 @@ public class TurnManager : MonoBehaviour
 
     [Header("Экран окончания игры")]
     public TMP_Text gameOverText;
-    [SerializeField] private GameObject gameOverOverlay;
     [SerializeField] private TMP_Text resultDescription;
     [SerializeField] private GameObject gameOverPanel;
     [SerializeField] private Image resultIcon;
@@ -73,11 +71,16 @@ public class TurnManager : MonoBehaviour
     private bool isGameOver = false;
     private Sprite victoryIconSprite;
     private Sprite defeatIconSprite;
+    private Button gameOverContinueButton;
+    private Button gameOverPlayAgainButton;
+
+    public bool IsGameOverScreenVisible => isGameOver;
 
     private void Awake()
     {
         ResolveGameOverReferences();
         ResolveBossAnimator();
+        EnsureGameOverButtons();
         victoryIconSprite = Resources.Load<Sprite>("GameOverIcons/VictoryIcon");
         defeatIconSprite = Resources.Load<Sprite>("GameOverIcons/DefeatIcon");
     }
@@ -362,8 +365,6 @@ public class TurnManager : MonoBehaviour
             GameOver(true);
         }
     }
-
-    [SerializeField] private float waitingTime = 1f;
 
     private IEnumerator BotTurnRoutine()
     {
@@ -676,14 +677,10 @@ public class TurnManager : MonoBehaviour
             inGameUI.SetActive(false);
 
         ResolveGameOverReferences();
+        EnsureGameOverButtons();
 
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
-
-        // GameOverOverlay — это чёрная плашка-затемнение. В дизайне окна
-        // она выключена, иначе перекрывает фон и текст результата.
-        if (gameOverOverlay != null)
-            gameOverOverlay.SetActive(false);
 
         if (inputManager != null)
             inputManager.enabled = false;
@@ -722,12 +719,103 @@ public class TurnManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Кнопка "Продолжить" на окне победы/поражения: закрывает окно и начинает новый матч.
+    /// Кнопка "Продолжить": закрывает окно результата и оставляет игрока за столом.
+    /// Новый матч не начинается — можно встать со стула по Space или сыграть заново.
     /// </summary>
     public void ContinueGame()
     {
         if (!isGameOver) return;
+
+        CloseGameOverUI();
+        isGamePaused = true;
+
+        // Игра окончена, но игрок ещё сидит: карточный ввод не нужен,
+        // пока он не встанет (Space).
+        if (inputManager != null)
+            inputManager.enabled = false;
+    }
+
+    /// <summary>
+    /// Кнопка "Сыграть снова": закрывает окно результата и запускает новый матч.
+    /// </summary>
+    public void PlayAgain()
+    {
+        if (!isGameOver) return;
         StartGame();
+    }
+
+    /// <summary>
+    /// В окне результата одна кнопка сохранена в сцене (ContinueButton).
+    /// Вторая — "Сыграть снова" — создаётся как копия первой, чтобы совпадать по стилю.
+    /// </summary>
+    private void EnsureGameOverButtons()
+    {
+        if (gameOverPanel == null) return;
+
+        if (gameOverContinueButton == null)
+        {
+            Transform continueTransform = gameOverPanel.transform.Find("ContinueButton");
+            if (continueTransform != null)
+                gameOverContinueButton = continueTransform.GetComponent<Button>();
+        }
+
+        if (gameOverPlayAgainButton == null)
+        {
+            Transform existing = gameOverPanel.transform.Find("PlayAgainButton");
+            if (existing != null)
+            {
+                gameOverPlayAgainButton = existing.GetComponent<Button>();
+            }
+            else if (gameOverContinueButton != null)
+            {
+                CreatePlayAgainButton();
+            }
+        }
+
+        if (gameOverContinueButton != null && gameOverPlayAgainButton != null)
+            LayoutGameOverButtons();
+    }
+
+    private void CreatePlayAgainButton()
+    {
+        GameObject copy = Instantiate(
+            gameOverContinueButton.gameObject,
+            gameOverContinueButton.transform.parent);
+
+        copy.name = "PlayAgainButton";
+        gameOverPlayAgainButton = copy.GetComponent<Button>();
+        if (gameOverPlayAgainButton == null) return;
+
+        // Сбрасываем унаследованный onClick (он вёл на ContinueGame).
+        gameOverPlayAgainButton.onClick = new Button.ButtonClickedEvent();
+        gameOverPlayAgainButton.onClick.AddListener(PlayAgain);
+
+        TMP_Text label = copy.GetComponentInChildren<TMP_Text>(true);
+        if (label != null)
+            label.text = "Сыграть снова";
+    }
+
+    private void LayoutGameOverButtons()
+    {
+        RectTransform continueRect = gameOverContinueButton.GetComponent<RectTransform>();
+        RectTransform playAgainRect = gameOverPlayAgainButton.GetComponent<RectTransform>();
+
+        if (continueRect != null && playAgainRect != null)
+        {
+            float y = continueRect.anchoredPosition.y;
+            continueRect.sizeDelta = new Vector2(280f, continueRect.sizeDelta.y);
+            playAgainRect.sizeDelta = new Vector2(280f, playAgainRect.sizeDelta.y);
+            continueRect.anchoredPosition = new Vector2(150f, y);
+            playAgainRect.anchoredPosition = new Vector2(-150f, y);
+        }
+
+        TMP_Text continueLabel = gameOverContinueButton.GetComponentInChildren<TMP_Text>(true);
+        if (continueLabel != null)
+            continueLabel.fontSize = 28f;
+
+        TMP_Text playAgainLabel = gameOverPlayAgainButton.GetComponentInChildren<TMP_Text>(true);
+        if (playAgainLabel != null)
+            playAgainLabel.fontSize = 28f;
     }
 
     /// <summary>
@@ -741,9 +829,6 @@ public class TurnManager : MonoBehaviour
         if (gameOverPanel != null)
             gameOverPanel.SetActive(false);
 
-        if (gameOverOverlay != null)
-            gameOverOverlay.SetActive(false);
-
         if (inputManager != null)
             inputManager.enabled = true;
 
@@ -753,9 +838,9 @@ public class TurnManager : MonoBehaviour
 
     private void ResolveGameOverReferences()
     {
-        if (gameOverPanel == null && gameOverOverlay != null)
+        if (gameOverPanel == null && gameOverText != null)
         {
-            Transform parent = gameOverOverlay.transform.parent;
+            Transform parent = gameOverText.transform.parent;
             if (parent != null)
                 gameOverPanel = parent.gameObject;
         }
