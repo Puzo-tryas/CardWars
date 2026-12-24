@@ -10147,6 +10147,14 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -0.362
       objectReference: {fileID: 0}
+    - target: {fileID: 5866809185010337679, guid: 1a75f11f69074b146bf85c5040f04cb0, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 5f0e7c1a2b3d4e6f8a9b0c1d2e3f4a5b, type: 2}
+    - target: {fileID: 5866809185010337679, guid: 1a75f11f69074b146bf85c5040f04cb0, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

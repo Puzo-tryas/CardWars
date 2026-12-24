@@ -3,13 +3,31 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Автоматически создаёт за окнами таверны ночное небо (луна, звёзды, холмы)
-/// и лёгкий снег. Работает только в Play Mode; в сцене ничего менять не нужно.
+/// Создаёт ночное небо вокруг таверны (360°-сфера, у которой нет краёв и просветов)
+/// и лёгкий снег за стёклами. Работает только в Play Mode; сцену менять не нужно.
 /// </summary>
 public class TavernWindowNight : MonoBehaviour
 {
-    private const string SkyTexturePath = "TavernWindowNight/TavernNightSky";
+    private const string SkyTexturePath = "TavernWindowNight/TavernNightSky360";
     private const string SnowTexturePath = "TavernWindowNight/TavernSnowflake";
+    private const float SkyDomeRadius = 80f;
+    private const int SkyLongitudeSegments = 96;
+    private const int SkyLatitudeSegments = 48;
+
+    private Transform skyDome;
+    private Transform skyCamera;
+
+    private class WindowInfo
+    {
+        public Transform root;
+        public Vector3 center;
+        public Vector3 normal;
+        public Vector3 outward;
+        public float width;
+        public float height;
+        public float maxExtent;
+        public float area;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -50,29 +68,67 @@ public class TavernWindowNight : MonoBehaviour
             return;
         }
 
-        Texture2D skyTexture = Resources.Load<Texture2D>(SkyTexturePath);
-        Shader unlitShader = Shader.Find("Universal Render Pipeline/Unlit");
+        Camera cam = Camera.main;
+        if (cam == null)
+            cam = UnityEngine.Object.FindFirstObjectByType<Camera>();
 
-        if (skyTexture == null || unlitShader == null)
+        Vector3 interiorPoint = cam != null ? cam.transform.position : transform.position;
+
+        List<WindowInfo> windowInfos = new List<WindowInfo>();
+        foreach (KeyValuePair<Transform, List<Renderer>> pair in windows)
         {
-            Debug.LogWarning("[TavernWindowNight] Не найдено ночное небо или шейдер URP/Unlit.");
+            WindowInfo info = BuildWindowInfo(pair.Key, pair.Value, interiorPoint);
+            if (info != null)
+                windowInfos.Add(info);
+        }
+
+        if (windowInfos.Count == 0)
+        {
             Destroy(gameObject);
             return;
         }
 
-        Material skyMaterial = new Material(unlitShader) { name = "TavernNightSky (Generated)" };
-        skyMaterial.SetTexture("_BaseMap", skyTexture);
-        skyMaterial.SetColor("_BaseColor", Color.white);
-        if (skyMaterial.HasProperty("_Cull"))
-            skyMaterial.SetFloat("_Cull", 0f);
+        Material skyMaterial = CreateSkyMaterial();
+        if (skyMaterial != null && cam != null)
+        {
+            Vector3 moonOutward = ChooseMoonDirection(windowInfos);
+            CreateSkyDome(cam, moonOutward, skyMaterial);
+        }
+        else
+        {
+            Debug.LogWarning("[TavernWindowNight] Не найдено небо/шейдер или камера — ночной фон не создан.");
+        }
 
         Material snowMaterial = CreateSnowMaterial();
-        Vector3 interiorPoint = Camera.main != null
-            ? Camera.main.transform.position
-            : transform.position;
+        if (snowMaterial != null)
+        {
+            foreach (WindowInfo info in windowInfos)
+                CreateSnow(info, snowMaterial);
+        }
+    }
 
-        foreach (KeyValuePair<Transform, List<Renderer>> pair in windows)
-            CreateBackdrop(pair.Key, pair.Value, interiorPoint, skyMaterial, snowMaterial);
+    private void LateUpdate()
+    {
+        if (skyDome == null || skyCamera == null) return;
+        skyDome.position = skyCamera.position;
+    }
+
+    private Material CreateSkyMaterial()
+    {
+        Texture2D skyTexture = Resources.Load<Texture2D>(SkyTexturePath);
+        Shader unlitShader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (skyTexture == null || unlitShader == null)
+            return null;
+
+        skyTexture.wrapModeU = TextureWrapMode.Repeat;
+        skyTexture.wrapModeV = TextureWrapMode.Clamp;
+
+        Material material = new Material(unlitShader) { name = "TavernNightSkyDome (Generated)" };
+        material.SetTexture("_BaseMap", skyTexture);
+        material.SetColor("_BaseColor", Color.white);
+        if (material.HasProperty("_Cull"))
+            material.SetFloat("_Cull", 0f);
+        return material;
     }
 
     private static bool IsWindowGlass(Renderer renderer)
@@ -111,32 +167,29 @@ public class TavernWindowNight : MonoBehaviour
         return start.parent != null ? start.parent : start;
     }
 
-    private void CreateBackdrop(
-        Transform windowRoot,
+    private static WindowInfo BuildWindowInfo(
+        Transform root,
         List<Renderer> glassRenderers,
-        Vector3 interiorPoint,
-        Material skyMaterial,
-        Material snowMaterial)
+        Vector3 interiorPoint)
     {
+        if (glassRenderers == null || glassRenderers.Count == 0)
+            return null;
+
         Bounds glassBounds = glassRenderers[0].bounds;
         foreach (Renderer renderer in glassRenderers)
             glassBounds.Encapsulate(renderer.bounds);
 
         Vector3 center = glassBounds.center;
 
-        // Направление "наружу" — от камеры игрока (он внутри таверны) к окну.
         Vector3 outward = center - interiorPoint;
         outward.y = 0f;
         if (outward.sqrMagnitude < 0.0001f)
-            outward = windowRoot.forward;
-
+            outward = root.forward;
         if (outward.sqrMagnitude < 0.0001f)
             outward = Vector3.back;
-
         outward.Normalize();
 
-        // Нормаль окна — локальный forward окна, направленный наружу.
-        Vector3 normal = windowRoot.forward;
+        Vector3 normal = root.forward;
         normal.y = 0f;
         if (normal.sqrMagnitude < 0.0001f)
             normal = outward;
@@ -174,36 +227,116 @@ public class TavernWindowNight : MonoBehaviour
 
         float width = Mathf.Max(halfWidth * 2f, 0.2f);
         float height = Mathf.Max(halfHeight * 2f, 0.2f);
-        float maxExtent = Mathf.Max(width, height);
 
-        float distance = Mathf.Max(1.2f, maxExtent * 1.6f);
-        float backdropSize = maxExtent * 3.2f;
-
-        GameObject backdrop = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        backdrop.name = "NightSky_" + windowRoot.name;
-        backdrop.transform.SetParent(transform, true);
-        backdrop.transform.position = center + normal * distance;
-        backdrop.transform.rotation = Quaternion.LookRotation(normal, Vector3.up);
-        backdrop.transform.localScale = new Vector3(backdropSize, backdropSize, 1f);
-
-        Collider backdropCollider = backdrop.GetComponent<Collider>();
-        if (backdropCollider != null)
+        return new WindowInfo
         {
-            backdropCollider.enabled = false;
-            Destroy(backdropCollider);
+            root = root,
+            center = center,
+            normal = normal,
+            outward = outward,
+            width = width,
+            height = height,
+            maxExtent = Mathf.Max(width, height),
+            area = width * height
+        };
+    }
+
+    private static Vector3 ChooseMoonDirection(List<WindowInfo> windows)
+    {
+        WindowInfo largest = null;
+
+        foreach (WindowInfo info in windows)
+        {
+            if (largest == null || info.area > largest.area)
+                largest = info;
         }
 
-        Renderer backdropRenderer = backdrop.GetComponent<Renderer>();
-        if (backdropRenderer != null)
+        Vector3 direction = largest != null ? largest.outward : Vector3.forward;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f)
+            direction = Vector3.forward;
+
+        return direction.normalized;
+    }
+
+    private void CreateSkyDome(Camera cam, Vector3 moonOutward, Material skyMaterial)
+    {
+        GameObject dome = new GameObject("NightSkyDome");
+        dome.transform.SetParent(transform, false);
+        dome.transform.position = cam.transform.position;
+        dome.transform.rotation = Quaternion.LookRotation(moonOutward, Vector3.up);
+        dome.transform.localScale = Vector3.one * SkyDomeRadius;
+
+        MeshFilter meshFilter = dome.AddComponent<MeshFilter>();
+        MeshRenderer meshRenderer = dome.AddComponent<MeshRenderer>();
+        meshFilter.sharedMesh = BuildSkyDomeMesh();
+        meshRenderer.sharedMaterial = skyMaterial;
+        meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
+        meshRenderer.receiveShadows = false;
+        meshRenderer.lightProbeUsage = LightProbeUsage.Off;
+        meshRenderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+
+        if (cam.farClipPlane < SkyDomeRadius * 1.25f)
+            cam.farClipPlane = SkyDomeRadius * 1.25f;
+
+        skyDome = dome.transform;
+        skyCamera = cam.transform;
+    }
+
+    private static Mesh BuildSkyDomeMesh()
+    {
+        int lonCount = SkyLongitudeSegments;
+        int latCount = SkyLatitudeSegments;
+        int cols = lonCount + 1;
+        int rows = latCount + 1;
+
+        Vector3[] vertices = new Vector3[rows * cols];
+        Vector2[] uvs = new Vector2[rows * cols];
+
+        for (int lat = 0; lat <= latCount; lat++)
         {
-            backdropRenderer.sharedMaterial = skyMaterial;
-            backdropRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            backdropRenderer.receiveShadows = false;
-            backdropRenderer.lightProbeUsage = LightProbeUsage.Off;
+            float v = lat / (float)latCount;
+            float phi = (v - 0.5f) * Mathf.PI;
+            float y = Mathf.Sin(phi);
+            float radiusAtLat = Mathf.Cos(phi);
+
+            for (int lon = 0; lon <= lonCount; lon++)
+            {
+                float u = lon / (float)lonCount;
+                float theta = (u - 0.5f) * Mathf.PI * 2f;
+                int index = lat * cols + lon;
+
+                vertices[index] = new Vector3(
+                    radiusAtLat * Mathf.Cos(theta),
+                    y,
+                    radiusAtLat * Mathf.Sin(theta));
+                uvs[index] = new Vector2(u, v);
+            }
         }
 
-        if (snowMaterial != null)
-            CreateSnow(windowRoot, center, normal, width, height, distance, maxExtent, snowMaterial);
+        int[] triangles = new int[lonCount * latCount * 6];
+        int t = 0;
+        for (int lat = 0; lat < latCount; lat++)
+        {
+            for (int lon = 0; lon < lonCount; lon++)
+            {
+                int a = lat * cols + lon;
+                int b = a + 1;
+                int c = a + cols;
+                int d = c + 1;
+
+                triangles[t++] = a; triangles[t++] = c; triangles[t++] = b;
+                triangles[t++] = b; triangles[t++] = c; triangles[t++] = d;
+            }
+        }
+
+        Mesh mesh = new Mesh { name = "NightSkyDomeMesh" };
+        mesh.vertices = vertices;
+        mesh.uv = uvs;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
     }
 
     private Material CreateSnowMaterial()
@@ -231,20 +364,13 @@ public class TavernWindowNight : MonoBehaviour
         return material;
     }
 
-    private void CreateSnow(
-        Transform windowRoot,
-        Vector3 center,
-        Vector3 normal,
-        float width,
-        float height,
-        float distance,
-        float maxExtent,
-        Material snowMaterial)
+    private void CreateSnow(WindowInfo info, Material snowMaterial)
     {
-        GameObject snowObject = new GameObject("Snow_" + windowRoot.name);
+        GameObject snowObject = new GameObject("Snow_" + info.root.name);
         snowObject.transform.SetParent(transform, true);
-        snowObject.transform.position = center + normal * (distance * 0.45f);
-        snowObject.transform.rotation = Quaternion.LookRotation(normal, Vector3.up);
+        float offset = Mathf.Max(0.35f, info.maxExtent * 0.35f);
+        snowObject.transform.position = info.center + info.normal * offset;
+        snowObject.transform.rotation = Quaternion.LookRotation(info.normal, Vector3.up);
 
         ParticleSystem particles = snowObject.AddComponent<ParticleSystem>();
         particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -253,30 +379,30 @@ public class TavernWindowNight : MonoBehaviour
         main.loop = true;
         main.prewarm = true;
         main.playOnAwake = true;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 9f);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 10f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0f);
         main.startSize = new ParticleSystem.MinMaxCurve(
-            Mathf.Clamp(maxExtent * 0.02f, 0.01f, 0.035f),
-            Mathf.Clamp(maxExtent * 0.05f, 0.025f, 0.08f));
+            Mathf.Clamp(info.maxExtent * 0.02f, 0.01f, 0.035f),
+            Mathf.Clamp(info.maxExtent * 0.055f, 0.025f, 0.09f));
         main.startColor = new Color(0.92f, 0.96f, 1f, 1f);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 180;
+        main.maxParticles = 220;
         main.gravityModifier = 0f;
 
         ParticleSystem.EmissionModule emission = particles.emission;
         emission.enabled = true;
-        emission.rateOverTime = 18f;
+        emission.rateOverTime = 24f;
 
         ParticleSystem.ShapeModule shape = particles.shape;
         shape.enabled = true;
         shape.shapeType = ParticleSystemShapeType.Box;
-        shape.scale = new Vector3(width * 2f, height * 2f, 0.1f);
+        shape.scale = new Vector3(info.width * 2f, info.height * 2f, 0.1f);
 
         ParticleSystem.VelocityOverLifetimeModule velocity = particles.velocityOverLifetime;
         velocity.enabled = true;
         velocity.space = ParticleSystemSimulationSpace.World;
-        velocity.x = new ParticleSystem.MinMaxCurve(-0.06f, 0.06f);
-        velocity.y = new ParticleSystem.MinMaxCurve(-0.22f, -0.08f);
+        velocity.x = new ParticleSystem.MinMaxCurve(-0.07f, 0.07f);
+        velocity.y = new ParticleSystem.MinMaxCurve(-0.24f, -0.09f);
         velocity.z = new ParticleSystem.MinMaxCurve(-0.04f, 0.04f);
 
         ParticleSystem.ColorOverLifetimeModule colorOverLifetime = particles.colorOverLifetime;
