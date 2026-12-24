@@ -96,6 +96,7 @@ public class EndTurnButton : MonoBehaviour
     public void PressButton()
     {
         if (turnManager == null || turnManager.isGamePaused) return;
+        SFXManager.Instance?.PlaySFX(SFXManager.Instance.endTurnBtnClip, SFXManager.Instance.endTurnBtnVolume);
 
         if (turnManager.turn)
         {

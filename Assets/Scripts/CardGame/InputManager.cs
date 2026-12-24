@@ -332,7 +332,7 @@ public class InputManager : MonoBehaviour
                 MoveCardToSlot(card, landTransform);
             }
         }
-        SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardPlayClip);
+        SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardPlayClip, SFXManager.Instance.cardPlayVolume);
         turnManager.UpdateInGameUI();
     }
 
