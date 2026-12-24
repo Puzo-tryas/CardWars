@@ -7055,7 +7055,7 @@ MonoBehaviour:
   maxVolume: 0.3
   fadeDuration: 2
   ambienceVolume: 0.25
-  ambienceBattleVolume: 0.05
+  ambienceBattleVolume: 0.1
 --- !u!4 &796567942 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4226908622991584413, guid: 24ac0d25814f86c428d8c39683e6e7b7, type: 3}
