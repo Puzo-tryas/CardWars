@@ -6,10 +6,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float moveSpeed = 10f;
     public Transform cameraTransform;
     private Rigidbody rb;
+    private Animator animator;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        animator = GetComponentInChildren<Animator>();
     }
 
     void FixedUpdate()
@@ -17,6 +19,7 @@ public class PlayerController : MonoBehaviour
         if (isSitting)
         {
             if (rb != null) rb.isKinematic = true;
+            if (animator != null) animator.SetFloat("Speed", 0f);
             return;
         }
         else
@@ -40,6 +43,11 @@ public class PlayerController : MonoBehaviour
         if (rb != null)
         {
             rb.linearVelocity = new Vector3(moveDirection.x * moveSpeed, rb.linearVelocity.y, moveDirection.z * moveSpeed);
+        }
+
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", moveDirection.magnitude * moveSpeed);
         }
     }
 }
