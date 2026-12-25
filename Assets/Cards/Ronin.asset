@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0e05128e29be4a4dbc42e044bb4399f, type: 3}
   m_Name: Ronin
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: "\u041A\u0443\u043A\u0443\u0440\u0443\u0437\u043D\u044B\u0439 \u0440\u043E\u043D\u0438\u043D"
+  cardName: "\u0420\u043E\u043D\u0438\u043D"
   cardType: 0
   faction: 1
   manaCost: 1

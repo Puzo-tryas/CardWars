@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0e05128e29be4a4dbc42e044bb4399f, type: 3}
   m_Name: MindArchitector
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: "\u0410\u0440\u0445\u0438\u0442\u0435\u043A\u0442\u043E\u0440 \u0440\u0430\u0437\u0443\u043C\u0430"
+  cardName: "\u0410\u0440\u0445\u0438\u0442\u0435\u043A\u0442\u043E\u0440"
   cardType: 0
   faction: 2
   manaCost: 2

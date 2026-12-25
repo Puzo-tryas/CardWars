@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0e05128e29be4a4dbc42e044bb4399f, type: 3}
   m_Name: Likho
   m_EditorClassIdentifier: Assembly-CSharp::CardData
-  cardName: "\u041B\u0438\u0445\u043E \u043E\u0434\u043D\u043E\u0433\u043B\u0430\u0437\u043E\u0435"
+  cardName: "\u041B\u0438\u0445\u043E"
   cardType: 0
   faction: 0
   manaCost: 0
