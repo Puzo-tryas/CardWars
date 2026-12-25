@@ -24,7 +24,7 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private float attackStrikeDuration = 0.3f;
     [SerializeField] private float attackReturnDuration = 0.3f;
     [SerializeField] private float attackJumpHeight = 0.3f;
-    [SerializeField] private float delayBetweenAttacks = 0.2f;
+    [SerializeField] private float delayBetweenAttacks = 0.3f;
 
     [Header("UI")]
     [SerializeField] private TMP_Text playerHPText;
@@ -200,6 +200,7 @@ public class TurnManager : MonoBehaviour
     private IEnumerator BattlePhaseRoutine()
     {
         isBattling = true;
+        yield return new WaitForSeconds(delayBetweenAttacks);
 
         List<LandSlot> attackingSlots =
             turn ? playerCreatureSlots : botCreatureSlots;

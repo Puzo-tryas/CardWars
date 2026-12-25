@@ -21,13 +21,14 @@ public class HandManager : MonoBehaviour
 
     private class CardMoveData
     {
-        public Vector3 startPos;
-        public Quaternion startRot;
-        public Vector3 targetPos;
-        public Quaternion targetRot;
+        public Vector3 startLocalPos;
+        public Quaternion startLocalRot;
+        public Vector3 targetLocalPos;
+        public Quaternion targetLocalRot;
         public float elapsed;
         public bool useArc;
     }
+
 
     private Dictionary<GameObject, CardMoveData> movingCards = new Dictionary<GameObject, CardMoveData>();
 
@@ -56,19 +57,19 @@ public class HandManager : MonoBehaviour
             float linearT = Mathf.Clamp01(data.elapsed / drawDuration);
             float t = 1f - Mathf.Pow(1f - linearT, 3f);
 
-            Vector3 currentPos = Vector3.Lerp(data.startPos, data.targetPos, t);
+            Vector3 currentPos = Vector3.Lerp(data.startLocalPos, data.targetLocalPos, t);
             if (data.useArc)
             {
                 currentPos.y += Mathf.Sin(linearT * Mathf.PI) * arcHeight;
             }
 
-            card.transform.position = currentPos;
-            card.transform.rotation = Quaternion.Lerp(data.startRot, data.targetRot, t);
+            card.transform.localPosition = currentPos;
+            card.transform.localRotation = Quaternion.Lerp(data.startLocalRot, data.targetLocalRot, t);
 
             if (linearT >= 1f)
             {
-                card.transform.position = data.targetPos;
-                card.transform.rotation = data.targetRot;
+                card.transform.localPosition = data.targetLocalPos;
+                card.transform.localRotation = data.targetLocalRot;
 
                 if (finishedCards == null) finishedCards = new List<GameObject>();
                 finishedCards.Add(card);
@@ -83,6 +84,7 @@ public class HandManager : MonoBehaviour
             }
         }
     }
+
 
     public List<GameObject> GetCardsInHand()
     {
@@ -126,19 +128,19 @@ public class HandManager : MonoBehaviour
             Vector3 localPosition = new Vector3(localX, 0f, 0f);
 
             Vector3 targetWorldPosition = handCenterPoint.TransformPoint(localPosition);
-            Quaternion targetWorldRotation = handCenterPoint.rotation;
 
             bool isFromDeck = Vector3.Distance(card.transform.position, targetWorldPosition) > 0.8f;
 
             movingCards[card] = new CardMoveData
             {
-                startPos = card.transform.position,
-                startRot = card.transform.rotation,
-                targetPos = targetWorldPosition,
-                targetRot = targetWorldRotation,
+                startLocalPos = card.transform.localPosition,
+                startLocalRot = card.transform.localRotation,
+                targetLocalPos = localPosition,
+                targetLocalRot = Quaternion.identity,
                 elapsed = 0f,
                 useArc = isFromDeck
             };
+
         }
     }
 
@@ -195,7 +197,17 @@ public class HandManager : MonoBehaviour
         if (handCenterPoint != null)
         {
             handCenterPoint.gameObject.SetActive(true);
-            UpdateCardPositions();
+            movingCards.Clear(); 
+
+            float totalWidth = (cardsInHand.Count - 1) * cardSpacing;
+            float startX = -totalWidth / 2f;
+
+            for (int i = 0; i < cardsInHand.Count; i++)
+            {
+                if (cardsInHand[i] == null) continue;
+                cardsInHand[i].transform.localPosition = new Vector3(startX + (i * cardSpacing), 0f, 0f);
+                cardsInHand[i].transform.localRotation = Quaternion.identity;
+            }
         }
     }
 }
