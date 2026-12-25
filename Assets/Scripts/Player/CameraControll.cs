@@ -222,7 +222,7 @@ public class CameraControll : MonoBehaviour
         if (mode == 0)
         {
             // Обычная подсказка, пока игрок не сидит.
-            hintText.text = "Сядьте за стол";
+            hintText.text = "Сядьте на стул";
             hintText.fontSize = hintDefaultFontSize;
             hintText.alignment = hintDefaultAlignment;
             hintRect.anchorMin = hintDefaultAnchorMin;
@@ -234,7 +234,7 @@ public class CameraControll : MonoBehaviour
         else if (mode == 2)
         {
             // Наведение на стул: к подсказке добавляется E.
-            hintText.text = "Сядьте за стол — E";
+            hintText.text = "Сядьте на стул — E";
             hintText.fontSize = hintDefaultFontSize;
             hintText.alignment = hintDefaultAlignment;
             hintRect.anchorMin = hintDefaultAnchorMin;
@@ -246,7 +246,7 @@ public class CameraControll : MonoBehaviour
         else
         {
             // Сидим: управление наверху справа, чтобы не перекрывать карты.
-            hintText.text = "X — вид сверху\nЗажмите S, чтобы качаться\nПробел — встать";
+            hintText.text = "X — вид сверху\nЗажмите S, чтобы качаться\nПробел — встать\nУдерживайте ПКМ, чтобы приблизить карту";
             hintText.fontSize = 28f;
             hintText.alignment = TextAlignmentOptions.TopRight;
             hintRect.anchorMin = new Vector2(1f, 1f);

@@ -5,18 +5,24 @@ public class ChairInteraction : MonoBehaviour
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private Transform sitPlace;
     [SerializeField] private Transform standUpPlace;
+    [SerializeField] private Light tipLite;
 
     public bool isOccupied = false;
 
     public void SitDown(Transform playerTransform, PlayerController movementScript)
     {
+        if (isOccupied) return;
+        isOccupied = true;
+
+        if (tipLite != null)
+        {
+            tipLite.gameObject.SetActive(false);
+        }
+
         if (MusicManager.Instance != null)
         {
             MusicManager.Instance.PlayBattleMusic();
         }
-
-        if (isOccupied) return;
-        isOccupied = true;
 
         movementScript.isSitting = true;
 
@@ -54,6 +60,11 @@ public class ChairInteraction : MonoBehaviour
         playerTransform.rotation = standUpPlace.rotation;
         movementScript.isSitting = false;
         isOccupied = false;
+
+        if (tipLite != null)
+        {
+            tipLite.gameObject.SetActive(true);
+        }
 
         if (MusicManager.Instance != null)
         {
