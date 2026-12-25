@@ -88,10 +88,12 @@ public class TurnManager : MonoBehaviour
     public void StartGame()
     {
         if (isGameStarted) return;
+        StopAllCoroutines();
 
         CloseGameOverUI();
         ResetBossAnimation();
         isGamePaused = false;
+        isGameStarted = true;
 
         if (endTurnButton != null)
             endTurnButton.SetActive(true);
@@ -122,7 +124,7 @@ public class TurnManager : MonoBehaviour
         if (botDeck != null)
             botDeck.ResetDeck();
 
-        isGameStarted = true;
+        
 
         manaAtRefresh = playerHandManager != null
             ? Mathf.Max(1f, playerHandManager.currentMana)
@@ -154,6 +156,7 @@ public class TurnManager : MonoBehaviour
     public void EndTurn()
     {
         if (!isGameStarted) return;
+
 
         turn = !turn;
 
