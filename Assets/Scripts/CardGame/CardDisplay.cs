@@ -111,6 +111,8 @@ public class CardDisplay : MonoBehaviour
         if (isDying) return;
 
         currentHealth -= damage;
+        SFXManager.Instance?.PlaySFX(SFXManager.Instance.attackHitClip, SFXManager.Instance.attackHitVolume);
+
         RefreshVisuals();
 
         if (currentHealth <= 0)
@@ -128,6 +130,7 @@ public class CardDisplay : MonoBehaviour
     {
         if (isDying) return;
         isDying = true;
+        SFXManager.Instance?.PlaySFX(SFXManager.Instance.cardDeathClip, SFXManager.Instance.cardDeathVolume);
 
         TurnManager turnManager = Object.FindFirstObjectByType<TurnManager>();
         if (turnManager != null)

@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class EndTurnButton : MonoBehaviour
 {
+    [SerializeField] private bool isPlayerHand = true;
+
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private HandManager playerHandManager;
 
@@ -94,6 +96,7 @@ public class EndTurnButton : MonoBehaviour
     public void PressButton()
     {
         if (turnManager == null || turnManager.isGamePaused) return;
+        SFXManager.Instance?.PlaySFX(SFXManager.Instance.endTurnBtnClip, SFXManager.Instance.endTurnBtnVolume);
 
         if (turnManager.turn)
         {
