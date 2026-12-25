@@ -13922,6 +13922,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InputManager
   turnManager: {fileID: 1568698096}
   playerHandManager: {fileID: 1067062059}
+  botDeckManager: {fileID: 289216181}
+  playerDeckManager: {fileID: 1170575838}
   cardPrefab: {fileID: 6354471890253102328, guid: f9c1ed6ae05623a49a1f3dbac51bb995, type: 3}
   hoverLiftAmount: 0.25
   liftAmount: 0.5

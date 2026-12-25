@@ -8,6 +8,8 @@ public class InputManager : MonoBehaviour
 {
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private HandManager playerHandManager;
+    [SerializeField] private DeckManager botDeckManager;
+    [SerializeField] private DeckManager playerDeckManager;
     [SerializeField] private GameObject cardPrefab;
 
     private CardDisplay selectedCard;
@@ -118,6 +120,27 @@ public class InputManager : MonoBehaviour
         if (hasHit && inspectPreviewObj == null)
         {
             CardDisplay card = hit.collider.GetComponentInParent<CardDisplay>();
+            
+            // Если это колода бота
+            if (hit.collider.tag == "botDeck")
+            {
+                if (botDeckManager != null)
+                {
+                    tooltipPanel.SetActive(true);
+                    tooltipText.text = $"Карт в колоде: {botDeckManager.GetCardsInDeck().Count}";
+                }
+                return;
+            }
+            if(hit.collider.tag == "playerDeck")
+            {
+                if (playerDeckManager != null)
+                {
+                    tooltipPanel.SetActive(true);
+                    tooltipText.text = $"Карт в колоде: {playerDeckManager.GetCardsInDeck().Count}";
+                }
+                return;
+            }
+
             if (card != null && card.isPlayedOnField && card.cardData != null)
             {
                 tooltipPanel.SetActive(true);
