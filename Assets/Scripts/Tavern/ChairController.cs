@@ -42,7 +42,7 @@ public class ChairController : MonoBehaviour
         {
             case ChairState.Normal:
                 currentQte = 0;
-                if (Input.GetKeyDown(KeyCode.S)) SFXManager.Instance?.PlaySFX(SFXManager.Instance.chairSqueaky, SFXManager.Instance.chairSqueakyVolume);
+                if (Input.GetKeyDown(KeyCode.S) && (cam == null || cam.isTopDownView == false)) SFXManager.Instance?.PlaySFX(SFXManager.Instance.chairSqueaky, SFXManager.Instance.chairSqueakyVolume);
 
                 if (Input.GetKey(KeyCode.S) && (cam == null || cam.isTopDownView == false))
                 {
