@@ -11392,6 +11392,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Bot_3D_Deck
       objectReference: {fileID: 0}
+    - target: {fileID: 7683442439118557028, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+      propertyPath: m_TagString
+      value: botDeck
+      objectReference: {fileID: 0}
     - target: {fileID: 9013304159302866665, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
       propertyPath: deckManager
       value: 
@@ -17945,6 +17949,10 @@ PrefabInstance:
     - target: {fileID: 7683442439118557028, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
       propertyPath: m_Name
       value: Player_3D_Deck
+      objectReference: {fileID: 0}
+    - target: {fileID: 7683442439118557028, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
+      propertyPath: m_TagString
+      value: playerDeck
       objectReference: {fileID: 0}
     - target: {fileID: 9013304159302866665, guid: 700ddaa4f8e5c1e4aacfc31d37b76965, type: 3}
       propertyPath: deckManager

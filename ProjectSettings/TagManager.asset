@@ -7,6 +7,8 @@ TagManager:
   - EndTurnButton
   - BotLandSlot
   - PlayerLandSlot
+  - playerDeck
+  - botDeck
   layers:
   - Default
   - TransparentFX
