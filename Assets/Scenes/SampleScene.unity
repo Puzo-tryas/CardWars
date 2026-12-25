@@ -7111,10 +7111,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MusicManager
   tavernClip: {fileID: 8300000, guid: 76fe32cd79f33424cb6965bf1cc1f7dc, type: 3}
   battleClip: {fileID: 8300000, guid: 387e6a4fcb4fe8646b72a301ca7fe781, type: 3}
-  tavernAmbienceClip: {fileID: 8300000, guid: b8be4e2891d5b784eae3b0d59c312f89, type: 3}
+  tavernAmbienceClip: {fileID: 8300000, guid: fc27593ec16db77448592b2f4436c051, type: 3}
   maxVolume: 0.3
   fadeDuration: 2
-  ambienceVolume: 0.25
+  ambienceVolume: 0.15
   ambienceBattleVolume: 0.05
 --- !u!4 &796567942 stripped
 Transform:
